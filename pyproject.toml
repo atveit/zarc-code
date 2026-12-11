@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zarc-code"
+version = "0.1.0"
+description = "Reproducible coding-agent retrieval benchmarks for Zarc (Certified Exclusion) vs. filtered HNSW, borderline rank survival, real git-log AST churn, and Apple Silicon MLX unified memory"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+authors = [{name = "Amund Tveit"}]
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "hnswlib>=0.8.0",
+    "faiss-cpu>=1.8.0",
+    "matplotlib>=3.8",
+    "tree-sitter>=0.23",
+    "tree-sitter-python>=0.23",
+    "datasets>=2.18",
+    "sentence-transformers>=3.0",
+    "torch>=2.4",
+]
+
+[project.optional-dependencies]
+mlx = ["mlx>=0.20"]
+# On Linux x86-64 with CUDA 12.9 & NVIDIA GPU (SM >= 8.0), install PyTorch cu129 first:
+#   pip install torch --index-url https://download.pytorch.org/whl/cu129
+#   pip install certex
+cuda = ["certex>=0.1.0"]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["zarc_code*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
