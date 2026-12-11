@@ -31,7 +31,6 @@ from zarc_code.baselines import (
     HnswlibFilteredIndex,
 )
 from zarc_code.certified_exclusion import CertifiedExclusionIndex
-from zarc_code.metrics import per_query_recall, recall_at_k
 
 
 FLASK_REPO_ID = 9999
@@ -63,6 +62,7 @@ def _load_csn_corpus(npz_path: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray
         doc_embs = _pick_npz_array(
             npz,
             (
+                "corpus_emb",
                 "doc_embeddings",
                 "xb",
                 "embeddings",
@@ -80,7 +80,7 @@ def _load_csn_corpus(npz_path: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray
 
         query_embs = _pick_npz_array(
             npz,
-            ("query_embeddings", "xq", "queries", "query_vectors", "Q"),
+            ("query_emb", "query_embeddings", "xq", "queries", "query_vectors", "Q"),
         )
         if query_embs is None:
             # Fallback if npz omitted query embeddings.
@@ -96,6 +96,7 @@ def _load_csn_corpus(npz_path: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray
         raw_labels = _pick_npz_array(
             npz,
             (
+                "real_repo_ids",
                 "repo_ids",
                 "repo_labels",
                 "labels",
@@ -222,16 +223,83 @@ def _embed_texts_bge(texts: list[str], batch_size: int = 128) -> np.ndarray:
     return np.ascontiguousarray(embs, dtype=np.float32)
 
 
+def _build_tie_aware_gt(
+    gt_idx: ExactFlatIndex,
+    queries: np.ndarray,
+    query_labels: np.ndarray | None,
+    k: int,
+    tol: float = 1e-10,
+) -> list[tuple[set[int], set[int], int]]:
+    """Build tie-aware exact FP64 ground-truth sets (strictly-better, tied, expected)."""
+    q64 = np.asarray(queries, dtype=np.float64)
+    q_norms = np.linalg.norm(q64, axis=1, keepdims=True)
+    safe_norms = np.where(q_norms > 0.0, q_norms, 1.0)
+    q_norm = np.where(q_norms > 0.0, q64 / safe_norms, 0.0)
+    all_scores = q_norm @ gt_idx._vectors.T
+    live_mask = gt_idx._live[: gt_idx.total_count]
+    labels_arr = np.asarray(gt_idx._labels, dtype=np.int64)
+
+    specs: list[tuple[set[int], set[int], int]] = []
+    for i in range(q64.shape[0]):
+        mask_i = (
+            live_mask
+            if query_labels is None
+            else (live_mask & (labels_arr == int(query_labels[i])))
+        )
+        valid_ids = np.flatnonzero(mask_i)
+        expected = min(k, int(valid_ids.size))
+        if expected == 0:
+            specs.append((set(), set(), 0))
+            continue
+        scores_i = all_scores[i, valid_ids]
+        kth_pos = len(scores_i) - expected
+        thresh = float(np.partition(scores_i, kth_pos)[kth_pos])
+        strict_ids = set(valid_ids[scores_i > thresh + tol].tolist())
+        tied_ids = set(valid_ids[np.abs(scores_i - thresh) <= tol].tolist())
+        specs.append((strict_ids, tied_ids, expected))
+    return specs
+
+
+def _tie_aware_per_query_recall(
+    pred_I: np.ndarray,
+    gt_specs: list[tuple[set[int], set[int], int]],
+    k: int,
+) -> np.ndarray:
+    """Compute tie-aware per-query Recall@k matching verify_exact semantics."""
+    recalls = np.zeros(len(gt_specs), dtype=np.float64)
+    for i, (strict_ids, tied_ids, expected) in enumerate(gt_specs):
+        row = pred_I[i, :k]
+        if expected == 0:
+            recalls[i] = 1.0 if np.all(row < 0) else 0.0
+            continue
+        tied_needed = expected - len(strict_ids)
+        seen: set[int] = set()
+        n_strict = 0
+        n_tied = 0
+        for raw_id in row[:expected]:
+            vid = int(raw_id)
+            if vid < 0 or vid in seen:
+                continue
+            seen.add(vid)
+            if vid in strict_ids:
+                n_strict += 1
+            elif vid in tied_ids:
+                n_tied += 1
+        hits = n_strict + min(tied_needed, n_tied)
+        recalls[i] = hits / float(expected)
+    return recalls
+
+
 def _evaluate_method(
     name: str,
     index: Any,
     queries: np.ndarray,
-    gt_indices: np.ndarray,
+    gt_specs: list[tuple[set[int], set[int], int]],
     k: int,
     expected_k_per_query: np.ndarray,
     query_labels: np.ndarray | None,
 ) -> dict[str, Any]:
-    """Run search and compute Recall@k, exact top-k rate, dead ends, and latency."""
+    """Run search and compute tie-aware Recall@k, exact top-k rate, dead ends, and latency."""
     if hasattr(index, "reset_stats"):
         index.reset_stats()
 
@@ -245,7 +313,7 @@ def _evaluate_method(
         stats = None
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
 
-    per_q = per_query_recall(pred_I, gt_indices, k=k)
+    per_q = _tie_aware_per_query_recall(pred_I, gt_specs, k=k)
     recall_k = float(np.mean(per_q)) if per_q.size > 0 else 0.0
     exact_rate = (
         float(np.mean(per_q >= 1.0 - 1e-12)) if per_q.size > 0 else 0.0
@@ -415,7 +483,7 @@ def run_part_a_flask_git_churn(
     checkpoints: list[dict[str, Any]] = []
 
     def _record_checkpoint(step: int, frac: float) -> None:
-        _, gt_I = gt_idx.search(q_flask, k=10, labels=q_labels)
+        gt_specs = _build_tie_aware_gt(gt_idx, q_flask, q_labels, k=10)
         n_live_flask = len(live_key_to_id)
         expected_k = np.full(
             q_flask.shape[0], min(10, n_live_flask), dtype=np.int64
@@ -423,7 +491,7 @@ def run_part_a_flask_git_churn(
         method_metrics: dict[str, Any] = {}
         for name, idx in methods.items():
             res = _evaluate_method(
-                name, idx, q_flask, gt_I, k=10, expected_k_per_query=expected_k, query_labels=q_labels
+                name, idx, q_flask, gt_specs, k=10, expected_k_per_query=expected_k, query_labels=q_labels
             )
             res["cum_update_ms"] = cum_update_ms[name]
             method_metrics[name] = res
@@ -553,8 +621,8 @@ def run_part_b_monorepo_churn(
 
     def _record_checkpoint(commit_step: int) -> None:
         churn_pct = (commit_step * churn_per_commit) / float(n_init) * 100.0
-        _, gt_filt_I = gt_idx.search(q_x, k=10, labels=q_labels)
-        _, gt_unfilt_I = gt_idx.search(q_x, k=10, labels=None)
+        gt_filt_specs = _build_tie_aware_gt(gt_idx, q_x, q_labels, k=10)
+        gt_unfilt_specs = _build_tie_aware_gt(gt_idx, q_x, None, k=10)
 
         expected_k_filt = np.minimum(10, live_bucket_counts[q_labels]).astype(np.int64)
         expected_k_unfilt = np.full(nq_eff, min(10, len(live_ids)), dtype=np.int64)
@@ -566,7 +634,7 @@ def run_part_b_monorepo_churn(
                 name,
                 idx,
                 q_x,
-                gt_filt_I,
+                gt_filt_specs,
                 k=10,
                 expected_k_per_query=expected_k_filt,
                 query_labels=q_labels,
@@ -578,7 +646,7 @@ def run_part_b_monorepo_churn(
                 name,
                 idx,
                 q_x,
-                gt_unfilt_I,
+                gt_unfilt_specs,
                 k=10,
                 expected_k_per_query=expected_k_unfilt,
                 query_labels=None,

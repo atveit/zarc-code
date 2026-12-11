@@ -1,0 +1,123 @@
+{
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "embedding_dim": 384,
+  "device": "mps",
+  "model_dtype": "float16",
+  "saved_embedding_dtype": "float32",
+  "batch_size": 256,
+  "model_load_sec": 0.95,
+  "csn_python_45k": {
+    "npz_path": "/Users/amund/src/zarc-code/data_cache/csn_python_45k.npz",
+    "n_corpus": 45283,
+    "n_test": 22176,
+    "n_validation": 23107,
+    "n_repos": 1359,
+    "n_queries": 1000,
+    "seed": 42,
+    "min_repo_size_for_queries": 25,
+    "eligible_test_queries": 18433,
+    "n_docstrings_stripped": 44722,
+    "docstring_strip_rate": 0.987611,
+    "n_ast_syntax_errors": 518,
+    "n_without_leading_docstring": 43,
+    "repo_size_distribution": {
+      "min": 1,
+      "p25": 3.0,
+      "median": 9.0,
+      "mean": 33.32082413539367,
+      "p75": 26.0,
+      "p95": 142.0999999999999,
+      "max": 1563,
+      "n_repos_ge_25": 359,
+      "ge_25_selectivity_min": 0.0005520835633681514,
+      "ge_25_selectivity_median": 0.001192500496875207,
+      "ge_25_selectivity_max": 0.03451626438177682
+    },
+    "shapes": {
+      "corpus_emb": [
+        45283,
+        384
+      ],
+      "real_repo_ids": [
+        45283
+      ],
+      "repo_names": [
+        1359
+      ],
+      "query_emb": [
+        1000,
+        384
+      ],
+      "query_gold_idx": [
+        1000
+      ],
+      "query_real_repo_id": [
+        1000
+      ]
+    },
+    "unfiltered_recall_at_10_sanity": 0.846,
+    "timings_sec": {
+      "ast_strip": 11.236,
+      "embed": 189.773,
+      "total": 205.316
+    }
+  },
+  "cosqa_20k": {
+    "npz_path": "/Users/amund/src/zarc-code/data_cache/cosqa_20k.npz",
+    "n_corpus": 20604,
+    "n_queries": 500,
+    "shapes": {
+      "corpus_emb": [
+        20604,
+        384
+      ],
+      "query_emb": [
+        500,
+        384
+      ],
+      "query_gold_idx": [
+        500
+      ]
+    },
+    "recall_at_10_sanity": 0.51,
+    "timings_sec": {
+      "embed": 43.129,
+      "total": 47.433
+    }
+  },
+  "flask_repo": {
+    "repo": "pallets/flask",
+    "path": "/Users/amund/src/zarc-code/data_cache/flask_repo",
+    "clone_depth": 600,
+    "commit_count": 4192,
+    "cloned_fresh": true,
+    "timing_sec": 2.515
+  },
+  "swe_bench_verified": {
+    "dataset": "princeton-nlp/SWE-bench_Verified",
+    "split": "test",
+    "n_tasks": 500,
+    "n_repos": 12,
+    "repo_task_counts": {
+      "astropy/astropy": 22,
+      "django/django": 231,
+      "matplotlib/matplotlib": 34,
+      "mwaskom/seaborn": 2,
+      "pallets/flask": 1,
+      "psf/requests": 8,
+      "pydata/xarray": 22,
+      "pylint-dev/pylint": 10,
+      "pytest-dev/pytest": 19,
+      "scikit-learn/scikit-learn": 32,
+      "sphinx-doc/sphinx": 44,
+      "sympy/sympy": 75
+    },
+    "total_diff_hunks": 1220,
+    "total_files_touched": 623,
+    "mean_hunks_per_task": 2.44,
+    "median_hunks_per_task": 1.0,
+    "max_hunks_per_task": 45,
+    "timing_sec": 1.676
+  },
+  "total_wall_sec": 257.909
+}

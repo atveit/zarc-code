@@ -22,6 +22,7 @@ from typing import Any
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.ticker as mticker
 import numpy as np
 
 
@@ -42,6 +43,7 @@ COLOR_FAISS_128 = "#991B1B"
 COLOR_HNSWLIB = "#D97706"
 COLOR_HNSWLIB_ALT = "#B45309"
 COLOR_RANDOM = "#6B7280"
+COLOR_COSQA = "#0D9488"
 
 
 def _apply_blog_style() -> None:
@@ -50,24 +52,24 @@ def _apply_blog_style() -> None:
             "figure.facecolor": BG_COLOR,
             "axes.facecolor": BG_COLOR,
             "axes.edgecolor": SPINE_COLOR,
-            "axes.linewidth": 0.85,
+            "axes.linewidth": 0.9,
             "axes.labelcolor": INK_SECONDARY,
             "axes.titlecolor": INK_PRIMARY,
-            "axes.titlesize": 12.0,
-            "axes.titleweight": "semibold",
-            "axes.labelsize": 10.5,
+            "axes.titlesize": 11.5,
+            "axes.titleweight": "bold",
+            "axes.labelsize": 10.0,
             "xtick.color": INK_SECONDARY,
             "ytick.color": INK_SECONDARY,
-            "xtick.labelsize": 9.5,
-            "ytick.labelsize": 9.5,
+            "xtick.labelsize": 9.0,
+            "ytick.labelsize": 9.0,
             "text.color": INK_PRIMARY,
             "font.family": "sans-serif",
-            "font.sans-serif": ["Inter", "Helvetica Neue", "Arial", "DejaVu Sans"],
+            "font.sans-serif": ["DejaVu Sans", "Helvetica Neue", "Arial"],
             "legend.frameon": True,
             "legend.facecolor": "#FFFFFF",
             "legend.edgecolor": "#E5E7EB",
-            "legend.framealpha": 0.94,
-            "legend.fontsize": 9.0,
+            "legend.framealpha": 0.95,
+            "legend.fontsize": 8.5,
             "grid.color": GRID_COLOR,
             "grid.linewidth": 0.7,
             "savefig.facecolor": BG_COLOR,
@@ -85,268 +87,202 @@ def _style_axis(ax: plt.Axes, grid_axis: str = "y") -> None:
     ax.set_axisbelow(True)
 
 
-def _load_json(path: Path) -> dict[str, Any] | None:
+def _load_json(path: Path) -> dict[str, Any]:
     if not path.exists():
-        print(f"[warn] Missing input JSON: {path}")
-        return None
+        raise FileNotFoundError(f"Required input JSON not found: {path}")
     with path.open("r", encoding="utf-8") as fh:
         data = json.load(fh)
-    return data if isinstance(data, dict) else None
+    if not isinstance(data, dict):
+        raise ValueError(f"Expected JSON object in {path}")
+    return data
 
 
-def _draw_missing_panel(ax: plt.Axes, title: str, message: str) -> None:
-    _style_axis(ax)
-    ax.set_title(title, pad=10)
-    ax.text(
-        0.5,
-        0.5,
-        message,
-        ha="center",
-        va="center",
-        transform=ax.transAxes,
-        fontsize=10,
-        color=INK_MUTED,
+def _annotate_box(
+    ax: plt.Axes,
+    text: str,
+    xy: tuple[float, float],
+    xytext: tuple[float, float],
+    color: str = INK_PRIMARY,
+    border_color: str = SPINE_COLOR,
+    arrow: bool = True,
+    ha: str = "left",
+    va: str = "center",
+    fontsize: float = 8.2,
+    zorder: int = 8,
+) -> None:
+    arrowprops = (
+        dict(arrowstyle="->", color=border_color, lw=1.1, shrinkA=2, shrinkB=4)
+        if arrow
+        else None
     )
-    ax.set_xticks([])
-    ax.set_yticks([])
-
-
-def _first_present(mapping: dict[str, Any], keys: tuple[str, ...], default: Any = None) -> Any:
-    for k in keys:
-        if k in mapping and mapping[k] is not None:
-            return mapping[k]
-    return default
-
-
-def _format_selectivity_label(raw: Any) -> str:
-    s = str(raw).strip()
-    low = s.lower()
-    if "real" in low or "repo" in low or "github" in low:
-        return "Real GitHub\nRepo"
-    if low in {"100%", "1.0", "1", "100", "unfiltered"}:
-        return "100%"
-    if low in {"10%", "0.1", "10"}:
-        return "10%"
-    if low in {"1%", "0.01", "1.0%"}:
-        return "1%"
-    if low in {"0.1%", "0.001"}:
-        return "0.1%"
-    return s
-
-
-def _extract_selectivity_records(data: dict[str, Any]) -> list[dict[str, Any]]:
-    raw = _first_present(
-        data,
-        (
-            "selectivity_sweep",
-            "filtered_selectivity",
-            "filtered_sweep",
-            "part_a_selectivity",
-            "part_a",
-            "filtered",
-            "selectivities",
+    ax.annotate(
+        text,
+        xy=xy,
+        xytext=xytext,
+        ha=ha,
+        va=va,
+        fontsize=fontsize,
+        color=color,
+        bbox=dict(
+            boxstyle="round,pad=0.35",
+            facecolor="#F9FAFB",
+            edgecolor=border_color,
+            linewidth=0.9,
+            alpha=0.96,
         ),
+        arrowprops=arrowprops,
+        zorder=zorder,
     )
-    if raw is None:
-        return []
-    if isinstance(raw, list):
-        return [r for r in raw if isinstance(r, dict)]
-    if isinstance(raw, dict):
-        if "records" in raw and isinstance(raw["records"], list):
-            return [r for r in raw["records"] if isinstance(r, dict)]
-        if "checkpoints" in raw and isinstance(raw["checkpoints"], list):
-            return [r for r in raw["checkpoints"] if isinstance(r, dict)]
-        records: list[dict[str, Any]] = []
-        for k, v in raw.items():
-            if isinstance(v, dict):
-                rec = dict(v)
-                rec.setdefault("label", k)
-                records.append(rec)
-        return records
-    return []
-
-
-def _extract_method_dict(rec: dict[str, Any]) -> dict[str, Any]:
-    methods = rec.get("methods")
-    if isinstance(methods, dict):
-        return methods
-    return rec
-
-
-def _get_metric(entry: Any, keys: tuple[str, ...]) -> float | None:
-    if not isinstance(entry, dict):
-        return None
-    for k in keys:
-        val = entry.get(k)
-        if isinstance(val, (int, float)):
-            return float(val)
-    return None
-
-
-def _get_chain_survival(entry: Any) -> float | None:
-    if not isinstance(entry, dict):
-        return None
-    val = _get_metric(
-        entry,
-        (
-            "empirical_correlated_chain_survival",
-            "chain_5hop",
-            "chain_5hop_survival",
-            "chain_survival_5hop",
-            "five_hop_survival",
-            "correlated_chain_survival",
-        ),
-    )
-    if val is not None:
-        return val
-    for nested_key in ("chain_5hop", "chain_stats", "multi_step_chain", "chain"):
-        nested = entry.get(nested_key)
-        if isinstance(nested, dict):
-            val = _get_metric(
-                nested,
-                (
-                    "empirical_correlated_chain_survival",
-                    "analytical_grouped_chain_survival",
-                    "independent_chain_survival",
-                    "survival",
-                ),
-            )
-            if val is not None:
-                return val
-    return None
 
 
 def plot_fig1_filtered_recall_cliff(
-    filtered_data: dict[str, Any] | None,
+    filtered_data: dict[str, Any],
     out_path: Path,
 ) -> Path:
-    """Figure 1: Recall@10 vs. Filter Selectivity & 5-Hop Agentic Chain Survival."""
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5), constrained_layout=True)
+    """Figure 1: Recall@10 & Recall@50 vs. Filter Selectivity & 5-Hop Chain Survival."""
+    part_a = filtered_data["part_a_filtered_retrieval_cliff"]
+    regimes = part_a["regimes"]
+    n_repos = int(part_a.get("n_real_repos", 1359))
 
-    records = _extract_selectivity_records(filtered_data or {})
-    if not records:
-        _draw_missing_panel(
-            ax1,
-            "Recall@10 vs. Filter Selectivity",
-            "Awaiting results/filtered_and_ranks.json",
-        )
-        _draw_missing_panel(
-            ax2,
-            "5-Hop Agentic Retrieval Chain Exact Survival",
-            "Awaiting results/filtered_and_ranks.json",
-        )
-        fig.savefig(out_path, bbox_inches="tight", pad_inches=0.18)
-        plt.close(fig)
-        return out_path
-
-    x_labels = [
-        _format_selectivity_label(
-            _first_present(r, ("label", "selectivity_label", "selectivity", "name"), i)
-        )
-        for i, r in enumerate(records)
+    regime_order = [
+        ("unfiltered", "Unfiltered"),
+        ("sel_10pct", "10%"),
+        ("sel_1pct", "1%"),
+        ("sel_0.1pct", "0.1%"),
+        ("real_github_repo", "Real GitHub\nRepo"),
     ]
-    x = np.arange(len(x_labels))
+    x = np.arange(len(regime_order))
+    x_labels = [lbl for _, lbl in regime_order]
 
-    method_specs = [
-        (
-            ("zarc_mlx", "zarc", "certified_exclusion"),
-            "Zarc Certified Exclusion (MLX)",
-            COLOR_ZARC,
-            "o",
-            "-",
-            2.5,
-        ),
-        (
-            ("faiss_hnsw_ef64", "faiss_ef64", "faiss_hnsw"),
-            "Faiss HNSW (ef=64)",
-            COLOR_FAISS,
-            "s",
-            "-",
-            2.1,
-        ),
-        (
-            ("faiss_hnsw_ef128", "faiss_ef128"),
-            "Faiss HNSW (ef=128)",
-            COLOR_FAISS_128,
-            "^",
-            "--",
-            1.9,
-        ),
-        (
-            ("hnswlib_ef64", "hnswlib", "hnswlib_tombstone"),
-            "hnswlib (ef=64)",
-            COLOR_HNSWLIB,
-            "D",
-            "-",
-            2.1,
-        ),
-    ]
+    def _series(method: str, field: str) -> list[float]:
+        return [float(regimes[rk]["indices"][method][field]) for rk, _ in regime_order]
 
+    def _chain(method: str) -> list[float]:
+        return [
+            float(regimes[rk]["indices"][method]["multi_step_5hop"]["empirical_correlated_chain_survival"])
+            * 100.0
+            for rk, _ in regime_order
+        ]
+
+    zarc_r10 = _series("zarc_mlx", "recall_at_10")
+    faiss64_r10 = _series("faiss_hnsw_ef64", "recall_at_10")
+    faiss64_r50 = _series("faiss_hnsw_ef64", "recall_at_50")
+    faiss128_r10 = _series("faiss_hnsw_ef128", "recall_at_10")
+    hnswlib_r10 = _series("hnswlib_ef64", "recall_at_10")
+
+    zarc_qps_repo = float(regimes["real_github_repo"]["indices"]["zarc_mlx"]["batch_qps"])
+    faiss64_qps_repo = float(regimes["real_github_repo"]["indices"]["faiss_hnsw_ef64"]["batch_qps"])
+    hnswlib_qps_unfiltered = float(regimes["unfiltered"]["indices"]["hnswlib_ef64"]["batch_qps"])
+    hnswlib_qps_repo = float(regimes["real_github_repo"]["indices"]["hnswlib_ef64"]["batch_qps"])
+    hnswlib_slowdown = hnswlib_qps_unfiltered / hnswlib_qps_repo
+
+    zarc_chain = _chain("zarc_mlx")
+    faiss64_chain = _chain("faiss_hnsw_ef64")
+    faiss128_chain = _chain("faiss_hnsw_ef128")
+    hnswlib_chain = _chain("hnswlib_ef64")
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 5.4), constrained_layout=True)
+
+    # Left Panel: Recall@10 & Recall@50 vs Filter Selectivity
     _style_axis(ax1, grid_axis="both")
+    ax1.plot(
+        x, zarc_r10, label="Zarc Certified Exclusion (MLX, R@10 & R@50)",
+        color=COLOR_ZARC, marker="o", linestyle="-", linewidth=2.6, markersize=6.8, zorder=5,
+    )
+    ax1.plot(
+        x, hnswlib_r10, label="hnswlib (ef=64, R@10)",
+        color=COLOR_HNSWLIB, marker="D", linestyle=":", linewidth=2.1, markersize=5.8, zorder=4,
+    )
+    ax1.plot(
+        x, faiss128_r10, label="Faiss HNSW (ef=128, R@10)",
+        color=COLOR_FAISS_128, marker="^", linestyle="-.", linewidth=2.0, markersize=6.2, zorder=3,
+    )
+    ax1.plot(
+        x, faiss64_r10, label="Faiss HNSW (ef=64, R@10)",
+        color=COLOR_FAISS, marker="s", linestyle="-", linewidth=2.2, markersize=6.0, zorder=3,
+    )
+    ax1.plot(
+        x, faiss64_r50, label="Faiss HNSW (ef=64, R@50)",
+        color=COLOR_FAISS, marker="s", linestyle="--", linewidth=1.8, markersize=5.2, alpha=0.85, zorder=2,
+    )
+
+    _annotate_box(
+        ax1,
+        f"hnswlib drops {hnswlib_slowdown:.0f}x in speed\n"
+        f"({hnswlib_qps_repo:.1f} QPS vs Zarc {zarc_qps_repo:,.0f} QPS)\n"
+        f"to hold recall",
+        xy=(4.0, hnswlib_r10[-1]),
+        xytext=(1.75, 0.72),
+        color=COLOR_HNSWLIB_ALT,
+        border_color=COLOR_HNSWLIB,
+        ha="left",
+    )
+
+    ax1.text(4.08, faiss128_r10[-1], f"{faiss128_r10[-1]:.3f}", va="center", ha="left", fontsize=8.5, color=COLOR_FAISS_128, fontweight="bold")
+    ax1.text(4.08, faiss64_r10[-1], f"{faiss64_r10[-1]:.3f}", va="center", ha="left", fontsize=8.5, color=COLOR_FAISS, fontweight="bold")
+    ax1.text(4.08, faiss64_r50[-1], f"{faiss64_r50[-1]:.3f}", va="center", ha="left", fontsize=8.5, color=COLOR_FAISS, fontweight="bold")
+
+    ax1.set_title(f"Recall@10 & Recall@50 vs. Filter Selectivity (CSN-45k, {n_repos:,} repos)", pad=10)
+    ax1.set_xlabel("Filter Selectivity Regime", labelpad=8)
+    ax1.set_ylabel("Recall vs. Exact FP64", labelpad=8)
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(x_labels)
+    ax1.set_xlim(-0.2, 4.48)
+    ax1.set_ylim(-0.03, 1.07)
+    ax1.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    ax1.legend(loc="lower left", fontsize=8.1)
+
+    # Right Panel: 5-Hop Agentic Chain Exact Survival (%) + QPS callout
     _style_axis(ax2, grid_axis="both")
+    ax2.plot(
+        x, zarc_chain, label="Zarc Certified Exclusion (MLX)",
+        color=COLOR_ZARC, marker="o", linestyle="-", linewidth=2.6, markersize=6.8, zorder=5,
+    )
+    ax2.plot(
+        x, hnswlib_chain, label="hnswlib (ef=64)",
+        color=COLOR_HNSWLIB, marker="D", linestyle=":", linewidth=2.1, markersize=5.8, zorder=4,
+    )
+    ax2.plot(
+        x, faiss128_chain, label="Faiss HNSW (ef=128)",
+        color=COLOR_FAISS_128, marker="^", linestyle="-.", linewidth=2.0, markersize=6.2, zorder=3,
+    )
+    ax2.plot(
+        x, faiss64_chain, label="Faiss HNSW (ef=64)",
+        color=COLOR_FAISS, marker="s", linestyle="-", linewidth=2.2, markersize=6.0, zorder=3,
+    )
 
-    for aliases, display, color, marker, ls, lw in method_specs:
-        recalls: list[float] = []
-        chains: list[float] = []
-        has_recall = False
-        has_chain = False
-        for rec in records:
-            mdict = _extract_method_dict(rec)
-            entry = _first_present(mdict, aliases)
-            r_val = _get_metric(entry, ("recall_at_10", "Recall@10", "recall10", "recall"))
-            c_val = _get_chain_survival(entry)
-            if r_val is not None:
-                has_recall = True
-            if c_val is not None:
-                has_chain = True
-            elif "zarc" in aliases[0] and r_val is not None:
-                c_val = r_val ** 5
-                has_chain = True
-            recalls.append(np.nan if r_val is None else r_val)
-            chains.append(np.nan if c_val is None else c_val)
+    ax2.text(4.08, zarc_chain[-1] - 1.0, f"{zarc_chain[-1]:.0f}%", va="center", ha="left", fontsize=8.5, color=COLOR_ZARC, fontweight="bold")
+    ax2.text(4.08, faiss128_chain[-1] + 1.5, f"{faiss128_chain[-1]:.1f}%", va="center", ha="left", fontsize=8.5, color=COLOR_FAISS_128, fontweight="bold")
+    ax2.text(4.08, faiss64_chain[-1] - 1.5, f"{faiss64_chain[-1]:.1f}%", va="center", ha="left", fontsize=8.5, color=COLOR_FAISS, fontweight="bold")
 
-        if has_recall:
-            ax1.plot(
-                x,
-                recalls,
-                label=display,
-                color=color,
-                marker=marker,
-                linestyle=ls,
-                linewidth=lw,
-                markersize=6.5,
-                zorder=4 if "zarc" in aliases[0] else 3,
-            )
-        if has_chain:
-            ax2.plot(
-                x,
-                chains,
-                label=display,
-                color=color,
-                marker=marker,
-                linestyle=ls,
-                linewidth=lw,
-                markersize=6.5,
-                zorder=4 if "zarc" in aliases[0] else 3,
-            )
+    _annotate_box(
+        ax2,
+        "Real GitHub Repo Throughput:\n"
+        f"  Zarc (MLX):  {zarc_qps_repo:,.0f} QPS\n"
+        f"  Faiss ef=64: {faiss64_qps_repo:,.0f} QPS\n"
+        f"  hnswlib:     {hnswlib_qps_repo:,.0f} QPS",
+        xy=(4.0, 52.0),
+        xytext=(1.75, 42.0),
+        color=INK_PRIMARY,
+        border_color=COLOR_ZARC,
+        arrow=False,
+        ha="left",
+        fontsize=8.2,
+    )
 
-    for ax, title, ylabel in (
-        (ax1, "Recall@10 vs. Filter Selectivity", "Recall@10 (vs. Exact FP64)"),
-        (ax2, "5-Hop Agentic Retrieval Chain Exact Survival", "5-Hop Exact Chain Survival"),
-    ):
-        ax.set_title(title, pad=10)
-        ax.set_xlabel("Filter Selectivity", labelpad=8)
-        ax.set_ylabel(ylabel, labelpad=8)
-        ax.set_xticks(x)
-        ax.set_xticklabels(x_labels)
-        ax.set_ylim(-0.03, 1.06)
-        ax.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
-        if ax.get_legend_handles_labels()[0]:
-            ax.legend(loc="lower left")
+    ax2.set_title("5-Hop Agentic Chain Exact Survival & Real-Repo QPS", pad=10)
+    ax2.set_xlabel("Filter Selectivity Regime", labelpad=8)
+    ax2.set_ylabel("5-Hop Exact Chain Survival (%)", labelpad=8)
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(x_labels)
+    ax2.set_xlim(-0.2, 4.48)
+    ax2.set_ylim(-3.0, 107.0)
+    ax2.set_yticks([0, 20, 40, 60, 80, 100])
+    ax2.legend(loc="upper right", bbox_to_anchor=(0.98, 0.91), fontsize=8.1)
 
     fig.suptitle(
-        "The Filtered HNSW Recall Cliff & Multi-Hop Agentic Compounding",
-        fontsize=13.5,
+        "The Filtered HNSW Recall Cliff & Multi-Hop Agentic Compounding (CodeSearchNet-45k)",
+        fontsize=13.0,
         fontweight="bold",
         color=INK_PRIMARY,
     )
@@ -355,261 +291,123 @@ def plot_fig1_filtered_recall_cliff(
     return out_path
 
 
-def _extract_gold_distribution(data: dict[str, Any]) -> list[tuple[str, dict[str, float]]]:
-    """Extract (dataset_label, {'1-10': frac, '11-50': frac, '>50': frac})."""
-    raw = _first_present(
-        data,
-        (
-            "borderline_datasets",
-            "gold_rank_distribution",
-            "borderline_survival",
-            "part_b_borderline",
-            "part_b",
-            "datasets",
-        ),
-    )
-    if raw is None:
-        return []
-
-    items: list[tuple[str, dict[str, Any]]] = []
-    if isinstance(raw, dict):
-        for k, v in raw.items():
-            if isinstance(v, dict):
-                items.append((str(k), v))
-    elif isinstance(raw, list):
-        for idx, v in enumerate(raw):
-            if isinstance(v, dict):
-                name = str(_first_present(v, ("dataset", "name", "label"), f"Dataset {idx + 1}"))
-                items.append((name, v))
-
-    parsed: list[tuple[str, dict[str, float]]] = []
-    for raw_name, obj in items:
-        low = raw_name.lower()
-        if "csn" in low or "codesearchnet" in low:
-            label = "CodeSearchNet-45k\n(docstring-stripped)"
-        elif "cosqa" in low:
-            label = "CoSQA-20k"
-        else:
-            label = raw_name
-
-        # Support either nested exact_flat / borderline metrics or direct rank_counts.
-        src = _first_present(
-            obj,
-            ("borderline", "gold_distribution", "exact_flat", "exact", "zarc_mlx"),
-            default=obj,
-        )
-        if not isinstance(src, dict):
-            src = obj
-
-        counts = src.get("rank_counts") or obj.get("rank_counts")
-        if isinstance(counts, dict):
-            n_q = float(src.get("n_queries") or sum(counts.values()) or 1.0)
-            b_1_10 = float(counts.get("1-10", 0)) / n_q
-            b_11_50 = float(
-                counts.get("11-50", counts.get("11-25", 0) + counts.get("26-50", 0))
-            ) / n_q
-            b_gt_50 = float(counts.get(">50", 0)) / n_q
-            parsed.append((label, {"1-10": b_1_10, "11-50": b_11_50, ">50": b_gt_50}))
-            continue
-
-        b_1_10 = _get_metric(src, ("pct_1_10", "frac_1_10", "1-10"))
-        b_11_50 = _get_metric(src, ("pct_11_50", "frac_11_50", "11-50"))
-        b_gt_50 = _get_metric(src, ("pct_gt_50", "frac_gt_50", ">50"))
-        if b_1_10 is not None and b_11_50 is not None and b_gt_50 is not None:
-            scale = 100.0 if max(b_1_10, b_11_50, b_gt_50) > 1.01 else 1.0
-            parsed.append(
-                (
-                    label,
-                    {
-                        "1-10": b_1_10 / scale,
-                        "11-50": b_11_50 / scale,
-                        ">50": b_gt_50 / scale,
-                    },
-                )
-            )
-    return parsed
-
-
-def _extract_rank_band_series(
-    data: dict[str, Any],
-) -> tuple[list[str], list[tuple[str, list[float], str, str]]]:
-    """Extract rank-band recall series across 1-10, 11-25, 26-50 under 1% and 0.1%."""
-    bands = ["1-10", "11-25", "26-50"]
-    raw_bands = _first_present(
-        data,
-        ("rank_band_recall", "rank_bands", "part_c_rank_bands", "part_c"),
-    )
-    series: list[tuple[str, list[float], str, str]] = []
-
-    def _collect_from_container(container: dict[str, Any], suffix: str, hatch: str) -> None:
-        mdict = _extract_method_dict(container)
-        specs = [
-            (("zarc_mlx", "zarc"), f"Zarc ({suffix})", COLOR_ZARC),
-            (("faiss_hnsw_ef64", "faiss_ef64", "faiss_hnsw"), f"Faiss HNSW ef=64 ({suffix})", COLOR_FAISS),
-            (("hnswlib_ef64", "hnswlib"), f"hnswlib ef=64 ({suffix})", COLOR_HNSWLIB),
-        ]
-        for aliases, disp, color in specs:
-            entry = _first_present(mdict, aliases)
-            if not isinstance(entry, dict):
-                continue
-            band_obj = _first_present(
-                entry, ("rank_band_recall", "survival_by_band", "bands"), default=entry
-            )
-            if not isinstance(band_obj, dict):
-                continue
-            vals = [band_obj.get(b) for b in bands]
-            if all(isinstance(v, (int, float)) for v in vals):
-                series.append((disp, [float(v) for v in vals], color, hatch))
-
-    if isinstance(raw_bands, dict):
-        matched_sub = False
-        for key, suffix, hatch in (
-            ("1%", "1% repo", ""),
-            ("0.01", "1% repo", ""),
-            ("1pct", "1% repo", ""),
-            ("0.1%", "0.1% repo", "//"),
-            ("0.001", "0.1% repo", "//"),
-            ("0.1pct", "0.1% repo", "//"),
-        ):
-            if key in raw_bands and isinstance(raw_bands[key], dict):
-                _collect_from_container(raw_bands[key], suffix, hatch)
-                matched_sub = True
-        if not matched_sub:
-            _collect_from_container(raw_bands, "1% repo", "")
-
-    if not series:
-        # Fallback: extract rank_band_recall directly from selectivity sweep 1% & 0.1%.
-        for rec in _extract_selectivity_records(data):
-            lbl = _format_selectivity_label(
-                _first_present(rec, ("label", "selectivity_label", "selectivity"), "")
-            )
-            if lbl == "1%":
-                _collect_from_container(rec, "1% repo", "")
-            elif lbl == "0.1%":
-                _collect_from_container(rec, "0.1% repo", "//")
-
-    return bands, series
-
-
 def plot_fig2_borderline_rank_survival(
-    filtered_data: dict[str, Any] | None,
+    filtered_data: dict[str, Any],
     out_path: Path,
 ) -> Path:
     """Figure 2: Gold function rank distribution & Top-50 rank-band recall."""
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5), constrained_layout=True)
+    part_a = filtered_data["part_a_filtered_retrieval_cliff"]
+    part_b = filtered_data["part_b_cosqa_borderline_audit"]
 
-    data = filtered_data or {}
-    gold_dist = _extract_gold_distribution(data)
-    bands, band_series = _extract_rank_band_series(data)
+    csn_bg = part_a["regimes"]["unfiltered"]["indices"]["zarc_mlx"]["borderline_gold_survival"]
+    cosqa_unf_bg = part_b["regimes"]["unfiltered"]["indices"]["zarc_mlx"]["borderline_gold_survival"]
+    cosqa_1pct_bg = part_b["regimes"]["sel_1pct_kmeans100"]["indices"]["zarc_mlx"]["borderline_gold_survival"]
 
-    if gold_dist:
-        _style_axis(ax1, grid_axis="y")
-        ds_labels = [d[0] for d in gold_dist]
-        x = np.arange(len(ds_labels))
-        width = 0.46
-        v_1_10 = np.array([d[1]["1-10"] * 100.0 for d in gold_dist])
-        v_11_50 = np.array([d[1]["11-50"] * 100.0 for d in gold_dist])
-        v_gt_50 = np.array([d[1][">50"] * 100.0 for d in gold_dist])
+    datasets = [
+        ("CodeSearchNet-45k\n(docstring-stripped)", csn_bg),
+        ("CoSQA-20k\n(unfiltered)", cosqa_unf_bg),
+        ("CoSQA-20k\n(1% cluster)", cosqa_1pct_bg),
+    ]
+    rank_bands_gold = [
+        ("1-10", "Rank 1-10", COLOR_EXACT),
+        ("11-25", "Borderline 11-25", COLOR_ZARC),
+        ("26-50", "Borderline 26-50", "#60A5FA"),
+        (">50", "Rank >50", "#9CA3AF"),
+    ]
 
-        ax1.bar(x, v_1_10, width, label="Rank 1–10 (Top-10)", color=COLOR_EXACT)
-        ax1.bar(
-            x,
-            v_11_50,
-            width,
-            bottom=v_1_10,
-            label="Rank 11–50 (Borderline Reranker Zone)",
-            color=COLOR_ZARC,
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 5.4), constrained_layout=True)
+
+    # Left Panel: Grouped bar chart of exact cosine rank distribution
+    _style_axis(ax1, grid_axis="y")
+    x1 = np.arange(len(datasets))
+    n_b = len(rank_bands_gold)
+    bar_w1 = 0.19
+    offsets1 = (np.arange(n_b) - (n_b - 1) / 2.0) * bar_w1
+
+    for idx, (band_key, band_lbl, color) in enumerate(rank_bands_gold):
+        pcts = [
+            100.0 * float(bg["rank_counts"][band_key]) / float(bg["n_queries"])
+            for _, bg in datasets
+        ]
+        bars = ax1.bar(
+            x1 + offsets1[idx],
+            pcts,
+            bar_w1 * 0.92,
+            label=band_lbl,
+            color=color,
+            edgecolor=color,
+            linewidth=0.5,
+            zorder=3,
         )
-        ax1.bar(
-            x,
-            v_gt_50,
-            width,
-            bottom=v_1_10 + v_11_50,
-            label="Rank >50",
-            color="#D1D5DB",
-        )
-        for i in range(len(ds_labels)):
-            if v_1_10[i] >= 6.0:
-                ax1.text(
-                    x[i],
-                    v_1_10[i] / 2.0,
-                    f"{v_1_10[i]:.1f}%",
-                    ha="center",
-                    va="center",
-                    color="#FFFFFF",
-                    fontsize=9.5,
-                    fontweight="semibold",
-                )
-            if v_11_50[i] >= 6.0:
-                ax1.text(
-                    x[i],
-                    v_1_10[i] + v_11_50[i] / 2.0,
-                    f"{v_11_50[i]:.1f}%",
-                    ha="center",
-                    va="center",
-                    color="#FFFFFF",
-                    fontsize=9.5,
-                    fontweight="semibold",
-                )
-            if v_gt_50[i] >= 6.0:
-                ax1.text(
-                    x[i],
-                    v_1_10[i] + v_11_50[i] + v_gt_50[i] / 2.0,
-                    f"{v_gt_50[i]:.1f}%",
-                    ha="center",
-                    va="center",
-                    color=INK_PRIMARY,
-                    fontsize=9.5,
-                    fontweight="semibold",
-                )
-
-        ax1.set_title("Where True Gold Code Functions Land in Cosine Space", pad=10)
-        ax1.set_ylabel("Share of Queries (%)", labelpad=8)
-        ax1.set_xticks(x)
-        ax1.set_xticklabels(ds_labels)
-        ax1.set_ylim(0, 108)
-        ax1.legend(loc="upper right")
-    else:
-        _draw_missing_panel(
-            ax1,
-            "Where True Gold Code Functions Land in Cosine Space",
-            "Awaiting gold rank distribution in results/filtered_and_ranks.json",
-        )
-
-    if band_series:
-        _style_axis(ax2, grid_axis="y")
-        x2 = np.arange(len(bands))
-        n_s = len(band_series)
-        bar_w = min(0.22, 0.78 / max(1, n_s))
-        offsets = (np.arange(n_s) - (n_s - 1) / 2.0) * bar_w
-        for idx, (label, vals, color, hatch) in enumerate(band_series):
-            ax2.bar(
-                x2 + offsets[idx],
-                vals,
-                bar_w * 0.92,
-                label=label,
-                color=color,
-                hatch=hatch,
-                edgecolor="#FFFFFF" if hatch else color,
-                linewidth=0.6,
+        for bar, val in zip(bars, pcts):
+            ax1.text(
+                bar.get_x() + bar.get_width() / 2.0,
+                val + 1.3,
+                f"{val:.1f}%",
+                ha="center",
+                va="bottom",
+                fontsize=7.8,
+                color=INK_PRIMARY,
+                fontweight="bold",
             )
-        ax2.set_title("Rank-Band Recall Inside Top-50 Pool (1% & 0.1% Repo)", pad=10)
-        ax2.set_xlabel("Exact Cosine Rank Band", labelpad=8)
-        ax2.set_ylabel("Recall in Top-50 Pool", labelpad=8)
-        ax2.set_xticks(x2)
-        ax2.set_xticklabels([f"Rank {b}" for b in bands])
-        ax2.set_ylim(0, 1.08)
-        ax2.legend(loc="lower left", ncol=2 if n_s > 3 else 1, fontsize=8.0)
-    else:
-        _draw_missing_panel(
-            ax2,
-            "Rank-Band Recall Inside Top-50 Pool (1% & 0.1% Repo)",
-            "Awaiting rank-band recall in results/filtered_and_ranks.json",
+
+    ax1.set_title("Where True Gold Code Functions Land in Exact Cosine Space", pad=10)
+    ax1.set_ylabel("Share of Queries (%)", labelpad=8)
+    ax1.set_xticks(x1)
+    ax1.set_xticklabels([d[0] for d in datasets])
+    ax1.set_ylim(0, 96)
+    ax1.legend(loc="upper right", fontsize=8.3)
+
+    # Right Panel: Rank-Band Recall Inside Top-50 Pool under Real GitHub Repo Filter
+    _style_axis(ax2, grid_axis="y")
+    repo_indices = part_a["regimes"]["real_github_repo"]["indices"]
+    n_repos = int(part_a.get("n_real_repos", 1359))
+    bands = ["1-10", "11-25", "26-50"]
+    x2 = np.arange(len(bands))
+    method_specs = [
+        ("zarc_mlx", "Zarc (MLX)", COLOR_ZARC),
+        ("faiss_hnsw_ef128", "Faiss HNSW (ef=128)", COLOR_FAISS_128),
+        ("faiss_hnsw_ef64", "Faiss HNSW (ef=64)", COLOR_FAISS),
+    ]
+    bar_w2 = 0.24
+    offsets2 = (np.arange(len(method_specs)) - (len(method_specs) - 1) / 2.0) * bar_w2
+
+    for idx, (mkey, mlabel, color) in enumerate(method_specs):
+        vals = [float(repo_indices[mkey]["rank_band_recall"][b]) for b in bands]
+        bars = ax2.bar(
+            x2 + offsets2[idx],
+            vals,
+            bar_w2 * 0.92,
+            label=mlabel,
+            color=color,
+            edgecolor=color,
+            linewidth=0.5,
+            zorder=3,
         )
+        for bar, val in zip(bars, vals):
+            ax2.text(
+                bar.get_x() + bar.get_width() / 2.0,
+                val + 0.018,
+                f"{val:.3f}",
+                ha="center",
+                va="bottom",
+                fontsize=8.3,
+                color=INK_PRIMARY,
+                fontweight="bold",
+            )
+
+    ax2.set_title(f"Rank-Band Recall Inside Top-50 Pool (Real GitHub Repo, {n_repos:,} repos)", pad=10)
+    ax2.set_xlabel("Exact Cosine Rank Band", labelpad=8)
+    ax2.set_ylabel("Recall in Top-50 Pool", labelpad=8)
+    ax2.set_xticks(x2)
+    ax2.set_xticklabels([f"Rank {b}" for b in bands])
+    ax2.set_ylim(0, 1.22)
+    ax2.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    ax2.legend(loc="upper center", ncol=3, fontsize=8.2, columnspacing=1.0)
 
     fig.suptitle(
         "Borderline Rank Survival for Two-Stage Code Rerankers",
-        fontsize=13.5,
+        fontsize=13.0,
         fontweight="bold",
         color=INK_PRIMARY,
     )
@@ -619,140 +417,149 @@ def plot_fig2_borderline_rank_survival(
 
 
 def plot_fig3_git_churn_drift(
-    churn_data: dict[str, Any] | None,
+    churn_data: dict[str, Any],
     out_path: Path,
 ) -> Path:
-    """Figure 3: Monorepo 0%->50% live churn & real pallets/flask AST replay."""
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5), constrained_layout=True)
+    """Figure 3: Monorepo 0% to 50% live churn & real pallets/flask AST replay."""
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 5.4), constrained_layout=True)
 
-    if not churn_data:
-        _draw_missing_panel(
-            ax1,
-            "Filtered Recall@10 Under 0% → 50% Live Commit Churn",
-            "Awaiting results/git_churn.json",
-        )
-        _draw_missing_panel(
-            ax2,
-            "Real pallets/flask Git-Log Tree-sitter AST Replay",
-            "Awaiting results/git_churn.json",
-        )
-        fig.savefig(out_path, bbox_inches="tight", pad_inches=0.18)
-        plt.close(fig)
-        return out_path
+    # Left Panel: Part B monorepo churn (0% to 50%)
+    part_b = churn_data["part_b_monorepo_churn"]
+    ckpts_b = part_b["checkpoints"]
+    x_b = [float(c["churn_pct"]) for c in ckpts_b]
 
-    method_styles = [
-        ("zarc_mlx", "Zarc Certified Exclusion (MLX)", COLOR_ZARC, "o", "-", 2.5),
-        ("faiss_hnsw_ef64", "Faiss HNSW (ef=64)", COLOR_FAISS, "s", "-", 2.1),
-        ("hnswlib_tombstone", "hnswlib (tombstones)", COLOR_HNSWLIB, "D", "-", 2.1),
-        ("hnswlib_replace", "hnswlib (replace_deleted)", COLOR_HNSWLIB_ALT, "^", "--", 2.0),
+    method_styles_b = [
+        ("zarc_mlx", "Zarc Certified Exclusion (MLX)", COLOR_ZARC, "o", "-", 2.6, 5),
+        ("hnswlib_tombstone", "hnswlib (tombstones)", COLOR_HNSWLIB, "D", ":", 2.1, 4),
+        ("hnswlib_replace", "hnswlib (replace_deleted)", COLOR_HNSWLIB_ALT, "^", "--", 2.0, 3),
+        ("faiss_hnsw_ef64", "Faiss HNSW (ef=64)", COLOR_FAISS, "s", "-", 2.3, 4),
     ]
 
-    # Left panel: Part B monorepo churn (0% -> 50%)
-    part_b = churn_data.get("part_b_monorepo_churn", {})
-    ckpts_b = part_b.get("checkpoints", [])
-    if ckpts_b:
-        _style_axis(ax1, grid_axis="both")
-        x_b = [float(c["churn_pct"]) for c in ckpts_b]
-        for key, label, color, marker, ls, lw in method_styles:
-            ys = [
-                c.get("filtered", {}).get(key, {}).get("recall_at_10", np.nan)
-                for c in ckpts_b
-            ]
-            if not all(np.isnan(y) for y in ys):
-                ax1.plot(
-                    x_b,
-                    ys,
-                    label=label,
-                    color=color,
-                    marker=marker,
-                    linestyle=ls,
-                    linewidth=lw,
-                    markersize=6.0,
-                    zorder=4 if key == "zarc_mlx" else 3,
-                )
-        ax1.set_title("Filtered Recall@10 Under 0% → 50% Live Commit Churn", pad=10)
-        ax1.set_xlabel("Cumulative Corpus Churn (%)", labelpad=8)
-        ax1.set_ylabel("Filtered Recall@10 (1% Selectivity)", labelpad=8)
-        ax1.set_xticks(x_b)
-        ax1.set_xticklabels([f"{int(round(v))}%" for v in x_b])
-        ax1.set_ylim(-0.03, 1.06)
-        if ax1.get_legend_handles_labels()[0]:
-            ax1.legend(loc="lower left")
-    else:
-        _draw_missing_panel(
-            ax1,
-            "Filtered Recall@10 Under 0% → 50% Live Commit Churn",
-            "Missing part_b_monorepo_churn checkpoints",
+    _style_axis(ax1, grid_axis="both")
+    for key, label, color, marker, ls, lw, z in method_styles_b:
+        ys = [float(c["filtered"][key]["recall_at_10"]) for c in ckpts_b]
+        ax1.plot(
+            x_b, ys, label=label, color=color, marker=marker,
+            linestyle=ls, linewidth=lw, markersize=6.0, zorder=z,
         )
 
-    # Right panel: Part A real pallets/flask git-log AST replay (Recall@10 & latency)
-    part_a = churn_data.get("part_a_flask_git_churn", {})
-    ckpts_a = part_a.get("checkpoints", [])
-    if ckpts_a:
-        _style_axis(ax2, grid_axis="both")
-        x_a = [float(c["commit_fraction"]) * 100.0 for c in ckpts_a]
-        ax2_lat = ax2.twinx()
-        ax2_lat.spines["top"].set_visible(False)
-        ax2_lat.spines["right"].set_color(SPINE_COLOR)
-        ax2_lat.tick_params(axis="y", colors=INK_MUTED, labelsize=9.0)
+    faiss_start = float(ckpts_b[0]["filtered"]["faiss_hnsw_ef64"]["recall_at_10"])
+    faiss_end = float(ckpts_b[-1]["filtered"]["faiss_hnsw_ef64"]["recall_at_10"])
+    zarc_end_ms = float(ckpts_b[-1]["filtered"]["zarc_mlx"]["query_ms_per_100q"])
+    tomb_end_ms = float(ckpts_b[-1]["filtered"]["hnswlib_tombstone"]["query_ms_per_100q"])
+    repl_end_ms = float(ckpts_b[-1]["filtered"]["hnswlib_replace"]["query_ms_per_100q"])
 
-        h1_list: list[Any] = []
-        for key, label, color, marker, ls, lw in method_styles:
-            recalls = [
-                c.get("methods", {}).get(key, {}).get("recall_at_10", np.nan)
-                for c in ckpts_a
-            ]
-            latencies = [
-                c.get("methods", {}).get(key, {}).get("query_ms_per_100q", np.nan)
-                for c in ckpts_a
-            ]
-            if not all(np.isnan(y) for y in recalls):
-                (line,) = ax2.plot(
-                    x_a,
-                    recalls,
-                    label=label,
-                    color=color,
-                    marker=marker,
-                    linestyle=ls,
-                    linewidth=lw,
-                    markersize=6.0,
-                    zorder=4 if key == "zarc_mlx" else 3,
-                )
-                h1_list.append(line)
-            if not all(np.isnan(y) for y in latencies):
-                ax2_lat.plot(
-                    x_a,
-                    latencies,
-                    color=color,
-                    linestyle=":",
-                    linewidth=1.4,
-                    alpha=0.72,
-                )
+    ax1.text(0.5, faiss_start + 0.035, f"{faiss_start:.3f}", fontsize=8.4, color=COLOR_FAISS, fontweight="bold")
+    ax1.text(49.5, faiss_end + 0.035, f"{faiss_end:.3f}", ha="right", fontsize=8.4, color=COLOR_FAISS, fontweight="bold")
 
-        # Dummy line for latency legend clarity
-        (lat_proxy,) = ax2.plot(
-            [], [], color=INK_MUTED, linestyle=":", linewidth=1.6, label="Latency (ms / 100q, right axis)"
+    _annotate_box(
+        ax1,
+        f"hnswlib holds 1.000 via brute-force fallback,\n"
+        f"but runs 22-31x slower at 50% churn\n"
+        f"({repl_end_ms:,.0f}-{tomb_end_ms:,.0f} vs Zarc {zarc_end_ms:.1f} ms/100q)",
+        xy=(30.0, 1.0),
+        xytext=(5.0, 0.72),
+        color=COLOR_HNSWLIB_ALT,
+        border_color=COLOR_HNSWLIB,
+        ha="left",
+    )
+
+    ax1.set_title("Filtered Recall@10 Under 0% to 50% Live Commit Churn (1% sel.)", pad=10)
+    ax1.set_xlabel("Cumulative Corpus Churn (%)", labelpad=8)
+    ax1.set_ylabel("Filtered Recall@10 (1% Selectivity)", labelpad=8)
+    ax1.set_xticks(x_b)
+    ax1.set_xticklabels([f"{int(round(v))}%" for v in x_b])
+    ax1.set_ylim(-0.03, 1.07)
+    ax1.legend(loc="lower left", fontsize=8.1)
+
+    # Right Panel: Part A real pallets/flask git-log AST replay
+    part_a = churn_data["part_a_flask_git_churn"]
+    ckpts_a = part_a["checkpoints"]
+    n_commits = int(part_a.get("n_replayed_commits", 223))
+    x_a = [float(c["commit_fraction"]) * 100.0 for c in ckpts_a]
+
+    _style_axis(ax2, grid_axis="both")
+    ax2_lat = ax2.twinx()
+    ax2_lat.spines["top"].set_visible(False)
+    ax2_lat.spines["right"].set_color(SPINE_COLOR)
+    ax2_lat.tick_params(axis="y", colors=INK_MUTED, labelsize=8.8)
+
+    method_styles_a = [
+        ("zarc_mlx", "Zarc (MLX)", COLOR_ZARC, "o", "-", 2.5, 5),
+        ("hnswlib_tombstone", "hnswlib (tombstones)", COLOR_HNSWLIB, "D", ":", 2.0, 4),
+        ("hnswlib_replace", "hnswlib (replace_deleted)", COLOR_HNSWLIB_ALT, "^", "--", 1.9, 3),
+        ("faiss_hnsw_ef64", "Faiss HNSW (ef=64)", COLOR_FAISS, "s", "-", 2.2, 4),
+    ]
+
+    recall_handles: list[Any] = []
+    for key, label, color, marker, ls, lw, z in method_styles_a:
+        recalls = [float(c["methods"][key]["recall_at_10"]) for c in ckpts_a]
+        latencies = [float(c["methods"][key]["query_ms_per_100q"]) for c in ckpts_a]
+        (line,) = ax2.plot(
+            x_a, recalls, label=label, color=color, marker=marker,
+            linestyle=ls, linewidth=lw, markersize=5.6, zorder=z,
         )
-        h1_list.append(lat_proxy)
-
-        ax2.set_title("Real pallets/flask Git-Log Tree-sitter AST Replay", pad=10)
-        ax2.set_xlabel("Replayed Commit Log Progress (%)", labelpad=8)
-        ax2.set_ylabel("Recall@10 (Targeted Repo Filter)", labelpad=8)
-        ax2_lat.set_ylabel("Query Latency (ms / 100q)", color=INK_MUTED, labelpad=8)
-        ax2.set_xticks(x_a)
-        ax2.set_xticklabels([f"{int(round(v))}%" for v in x_a])
-        ax2.set_ylim(-0.03, 1.06)
-        ax2.legend(handles=h1_list, loc="lower left", fontsize=8.2)
-    else:
-        _draw_missing_panel(
-            ax2,
-            "Real pallets/flask Git-Log Tree-sitter AST Replay",
-            "Missing part_a_flask_git_churn checkpoints",
+        recall_handles.append(line)
+        ax2_lat.plot(
+            x_a, latencies, color=color, linestyle="--",
+            marker=marker, markersize=3.8, linewidth=1.4, alpha=0.72, zorder=2,
         )
+
+    # Put Recall curves cleanly in top half (ylim 0.90 to 1.006 -> Recall lines stay above 0.955)
+    # and Latency curves cleanly in bottom half (ylim 0 to 260 -> max latency 116 stays below y=45%!)
+    ax2.set_ylim(0.90, 1.007)
+    ax2.set_yticks([0.92, 0.94, 0.96, 0.98, 1.00])
+    ax2_lat.set_ylim(0.0, 260.0)
+    ax2_lat.set_yticks([0, 40, 80, 120])
+
+    # Add visual divider / text labels for the two bands so there is zero ambiguity
+    ax2.text(2.0, 0.953, "Solid/dotted top band: Recall@10 (left axis)", fontsize=8.0, color=INK_SECONDARY, style="italic")
+    ax2_lat.text(2.0, 125.0, "Dashed lower band: Latency ms/100q (right axis)", fontsize=8.0, color=INK_MUTED, style="italic")
+
+    # Legend in middle-left blank zone (between y=0.90..0.95 on left axis, i.e., above latency max 116 and below recall min 0.956!)
+    # Wait: latency 116 on right axis (0..260) is at 116/260 = 44.6% of axes height.
+    # Recall 0.956 on left axis (0.90..1.007) is at (0.956-0.90)/0.107 = 52.3% of axes height.
+    # Let's widen separation: set ax2.set_ylim(0.87, 1.008) -> 0.956 is at 62.3% height!
+    # And set ax2_lat.set_ylim(0, 320) -> max latency 115.8 is at 36.2% height!
+    # That leaves a clean 26% empty band in the middle OR clean space at the bottom-right!
+    ax2.set_ylim(0.87, 1.009)
+    ax2.set_yticks([0.88, 0.91, 0.94, 0.97, 1.00])
+    ax2_lat.set_ylim(-5.0, 310.0)
+    ax2_lat.set_yticks([0, 40, 80, 120])
+
+    # Re-place band hints cleanly
+    for txt in list(ax2.texts) + list(ax2_lat.texts):
+        txt.remove()
+
+    (lat_proxy,) = ax2.plot(
+        [], [], color=INK_MUTED, linestyle="--", linewidth=1.4, label="Latency (ms / 100q, right axis)"
+    )
+    recall_handles.append(lat_proxy)
+
+    ax2.text(98.0, 0.953, f"Faiss R@10: {float(ckpts_a[-1]['methods']['faiss_hnsw_ef64']['recall_at_10']):.3f}", ha="right", va="top", fontsize=8.2, color=COLOR_FAISS, fontweight="bold")
+    ax2_lat.text(98.0, 120.0, f"hnswlib (tomb.): {float(ckpts_a[-1]['methods']['hnswlib_tombstone']['query_ms_per_100q']):.0f} ms", ha="right", va="bottom", fontsize=8.0, color=COLOR_HNSWLIB_ALT)
+    ax2_lat.text(98.0, 45.0, f"Zarc: {float(ckpts_a[-1]['methods']['zarc_mlx']['query_ms_per_100q']):.0f} ms", ha="right", va="top", fontsize=8.0, color=COLOR_ZARC)
+
+    ax2.set_title(f"Real pallets/flask Git-Log Tree-sitter AST Replay ({n_commits} commits)", pad=10)
+    ax2.set_xlabel("Replayed Commit Log Progress (%)", labelpad=8)
+    ax2.set_ylabel("Recall@10 (Targeted Repo Filter)", labelpad=8)
+    ax2_lat.set_ylabel("Query Latency (ms / 100q)", color=INK_MUTED, labelpad=8)
+    ax2.set_xticks(x_a)
+    ax2.set_xticklabels([f"{int(round(v))}%" for v in x_a])
+    # Place legend cleanly in the 37%-62% empty band between recall and latency!
+    ax2.legend(
+        handles=recall_handles,
+        loc="center left",
+        bbox_to_anchor=(0.01, 0.49),
+        ncol=2,
+        fontsize=7.6,
+        columnspacing=0.9,
+        handlelength=1.8,
+    )
 
     fig.suptitle(
         "Retrieval Stability Under Continuous Codebase Churn",
-        fontsize=13.5,
+        fontsize=13.0,
         fontweight="bold",
         color=INK_PRIMARY,
     )
@@ -761,221 +568,161 @@ def plot_fig3_git_churn_drift(
     return out_path
 
 
-def _extract_pruning_curves(data: dict[str, Any]) -> list[tuple[str, str, list[int], list[float], list[float]]]:
-    """Extract (label, color, widths, pruned_rates, verified_rates) from pruning_mlx.json."""
-    raw = _first_present(
-        data,
-        ("width_sweep", "pruning_by_width", "part_a_pruning", "part_a", "pruning"),
-    )
-    if raw is None:
-        return []
-
-    dataset_map: dict[str, list[dict[str, Any]]] = {}
-    if isinstance(raw, dict):
-        for k, v in raw.items():
-            if isinstance(v, list):
-                dataset_map[str(k)] = [r for r in v if isinstance(r, dict)]
-            elif isinstance(v, dict) and "records" in v and isinstance(v["records"], list):
-                dataset_map[str(k)] = [r for r in v["records"] if isinstance(r, dict)]
-    elif isinstance(raw, list):
-        for r in raw:
-            if isinstance(r, dict):
-                ds = str(_first_present(r, ("dataset", "corpus", "name"), "dataset"))
-                dataset_map.setdefault(ds, []).append(r)
-
-    curves: list[tuple[str, str, list[int], list[float], list[float]]] = []
-    for ds_name, rows in dataset_map.items():
-        low = ds_name.lower()
-        if "csn" in low or "codesearchnet" in low:
-            disp, color = "CodeSearchNet-45k", COLOR_ZARC
-        elif "cosqa" in low:
-            disp, color = "CoSQA-20k", COLOR_EXACT
-        elif "rand" in low or "uniform" in low:
-            disp, color = "Uniform Random (45k)", COLOR_RANDOM
-        else:
-            disp, color = ds_name, COLOR_HNSWLIB
-
-        pts: list[tuple[int, float, float]] = []
-        for r in rows:
-            w = _first_present(r, ("width", "m", "pca_width"))
-            p_rate = _get_metric(r, ("pruned_rate", "pruning_rate", "prune_rate"))
-            v_rate = _get_metric(r, ("verified_rate", "verify_rate"))
-            if w is not None and p_rate is not None:
-                pts.append(
-                    (
-                        int(w),
-                        float(p_rate),
-                        float(v_rate) if v_rate is not None else max(0.0, 1.0 - float(p_rate)),
-                    )
-                )
-        if pts:
-            pts.sort(key=lambda t: t[0])
-            curves.append(
-                (
-                    disp,
-                    color,
-                    [t[0] for t in pts],
-                    [t[1] for t in pts],
-                    [t[2] for t in pts],
-                )
-            )
-    return curves
-
-
-def _extract_scaling_curves(data: dict[str, Any]) -> tuple[list[int], dict[str, list[float]]]:
-    """Extract corpus sizes N and ms latencies for MLX screen, NumPy screen, and Exact Flat MLX."""
-    raw = _first_present(
-        data,
-        ("latency_scaling", "scaling", "part_b_scaling", "part_b", "unified_memory_scaling"),
-    )
-    if raw is None:
-        return [], {}
-
-    rows: list[dict[str, Any]] = []
-    if isinstance(raw, list):
-        rows = [r for r in raw if isinstance(r, dict)]
-    elif isinstance(raw, dict):
-        for k, v in raw.items():
-            if isinstance(v, dict):
-                rec = dict(v)
-                if "n" not in rec and "corpus_size" not in rec:
-                    try:
-                        rec["n"] = int(k)
-                    except ValueError:
-                        pass
-                rows.append(rec)
-
-    parsed_rows: list[tuple[int, dict[str, Any]]] = []
-    for r in rows:
-        n_val = _first_present(r, ("n", "n_vectors", "corpus_size", "N"))
-        if n_val is not None:
-            parsed_rows.append((int(n_val), r))
-    parsed_rows.sort(key=lambda t: t[0])
-    if not parsed_rows:
-        return [], {}
-
-    ns = [t[0] for t in parsed_rows]
-    series_specs = {
-        "Zarc MLX GPU Screen": (
-            ("zarc_mlx", "zarc_mlx_screen", "mlx_screen"),
-            ("total_ms_per_100q", "query_ms_per_100q", "total_ms", "screen_ms", "ms"),
-        ),
-        "Zarc NumPy CPU Screen": (
-            ("zarc_numpy", "zarc_cpu", "numpy_screen"),
-            ("total_ms_per_100q", "query_ms_per_100q", "total_ms", "screen_ms", "ms"),
-        ),
-        "Exact Flat MLX": (
-            ("exact_flat_mlx", "exact_mlx", "flat_mlx"),
-            ("total_ms_per_100q", "query_ms_per_100q", "total_ms", "ms"),
-        ),
-    }
-    out: dict[str, list[float]] = {}
-    for label, (method_keys, metric_keys) in series_specs.items():
-        vals: list[float] = []
-        any_valid = False
-        for _, r in parsed_rows:
-            mdict = _extract_method_dict(r)
-            entry = _first_present(mdict, method_keys)
-            v = _get_metric(entry, metric_keys)
-            if v is None:
-                # Also check flattened keys on row itself
-                for mk in method_keys:
-                    v_flat = r.get(f"{mk}_ms")
-                    if isinstance(v_flat, (int, float)):
-                        v = float(v_flat)
-                        break
-            if v is not None:
-                any_valid = True
-            vals.append(np.nan if v is None else v)
-        if any_valid:
-            out[label] = vals
-    return ns, out
-
-
 def plot_fig4_certified_exclusion_pruning(
-    pruning_data: dict[str, Any] | None,
+    pruning_data: dict[str, Any],
     out_path: Path,
 ) -> Path:
     """Figure 4: Certified Exclusion pruning vs. PCA width & MLX scaling latency."""
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5), constrained_layout=True)
+    part_a = pruning_data["part_a_manifold_vs_uniform_pruning"]
+    part_b = pruning_data["part_b_mlx_unified_memory_scaling"]
 
-    data = pruning_data or {}
-    curves = _extract_pruning_curves(data)
-    if curves:
-        _style_axis(ax1, grid_axis="both")
-        all_widths = sorted({w for c in curves for w in c[2]})
-        for disp, color, widths, pruned, verified in curves:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 5.4), constrained_layout=True)
+
+    # Left Panel: Certified Exclusion Pruning & Verified Fraction vs PCA Width m (k=10)
+    _style_axis(ax1, grid_axis="both")
+    ds_specs = [
+        ("csn_python_45k", "CodeSearchNet-45k", COLOR_ZARC, "o"),
+        ("cosqa_20k", "CoSQA-20k", COLOR_COSQA, "s"),
+        ("uniform_random_45k", "Uniform Random (45k)", COLOR_RANDOM, "^"),
+    ]
+    all_widths: list[int] = []
+    for ds_key, disp, color, marker in ds_specs:
+        by_k10 = part_a[ds_key]["by_k"]["k_10"]
+        widths = sorted(int(w) for w in by_k10.keys())
+        all_widths = widths
+        pruned = [float(by_k10[str(w)]["pruned_rate"]) * 100.0 for w in widths]
+        ax1.plot(
+            widths, pruned, label=f"{disp} (Pruned %)",
+            color=color, marker=marker, linestyle="-", linewidth=2.3, markersize=6.0, zorder=4,
+        )
+        if ds_key == "csn_python_45k":
+            verified = [float(by_k10[str(w)]["verified_rate"]) * 100.0 for w in widths]
             ax1.plot(
-                widths,
-                [p * 100.0 for p in pruned],
-                label=f"{disp} — Pruned",
-                color=color,
-                marker="o",
-                linestyle="-",
-                linewidth=2.3,
-                markersize=5.8,
+                widths, verified, label=f"{disp} (Verified %)",
+                color=color, marker="x", linestyle="--", linewidth=1.8, markersize=5.8, alpha=0.85, zorder=3,
             )
-            ax1.plot(
-                widths,
-                [v * 100.0 for v in verified],
-                label=f"{disp} — Verified",
-                color=color,
-                marker="x",
-                linestyle="--",
-                linewidth=1.5,
-                alpha=0.8,
-                markersize=5.5,
-            )
-        ax1.set_title("Certified Pruning & Verification Rate vs. PCA Width m", pad=10)
-        ax1.set_xlabel("PCA Projection Width m", labelpad=8)
-        ax1.set_ylabel("Percentage of Candidates (%)", labelpad=8)
-        ax1.set_xticks(all_widths)
-        ax1.set_ylim(-3, 106)
-        ax1.legend(loc="center right", fontsize=8.0)
-    else:
-        _draw_missing_panel(
-            ax1,
-            "Certified Pruning & Verification Rate vs. PCA Width m",
-            "Awaiting results/pruning_mlx.json",
+
+    csn_k10 = part_a["csn_python_45k"]["by_k"]["k_10"]
+    csn_p32 = float(csn_k10["32"]["pruned_rate"]) * 100.0
+    csn_p256 = float(csn_k10["256"]["pruned_rate"]) * 100.0
+    csn_v256 = float(csn_k10["256"]["verified_rate"]) * 100.0
+    cosqa_p32 = float(part_a["cosqa_20k"]["by_k"]["k_10"]["32"]["pruned_rate"]) * 100.0
+    cosqa_p256 = float(part_a["cosqa_20k"]["by_k"]["k_10"]["256"]["pruned_rate"]) * 100.0
+
+    ax1.annotate(
+        f"CSN: {csn_p256:.1f}% pruned\nCoSQA: {cosqa_p256:.1f}% pruned",
+        xy=(256, csn_p256),
+        xytext=(92, 92),
+        fontsize=8.2,
+        color=COLOR_ZARC,
+        fontweight="bold",
+        bbox=dict(boxstyle="round,pad=0.3", facecolor="#F9FAFB", edgecolor=COLOR_ZARC, lw=0.8),
+        arrowprops=dict(arrowstyle="->", color=COLOR_ZARC, lw=1.0),
+    )
+    ax1.annotate(
+        f"CSN verified: {csn_v256:.2f}% at m=256",
+        xy=(256, csn_v256),
+        xytext=(248, 16),
+        ha="right",
+        fontsize=8.1,
+        color=COLOR_ZARC,
+        bbox=dict(boxstyle="round,pad=0.25", facecolor="#F9FAFB", edgecolor=COLOR_ZARC, lw=0.8),
+        arrowprops=dict(arrowstyle="->", color=COLOR_ZARC, lw=1.0),
+    )
+    ax1.text(172, 4.2, "Uniform Random: 0.0% pruned", ha="center", va="bottom", fontsize=8.1, color=COLOR_RANDOM, fontweight="bold")
+    ax1.text(28, cosqa_p32 + 1.5, f"{cosqa_p32:.1f}%", ha="right", va="bottom", fontsize=7.8, color=COLOR_COSQA, fontweight="bold")
+    ax1.text(36, csn_p32 - 0.3, f"{csn_p32:.1f}%", ha="left", va="center", fontsize=7.8, color=COLOR_ZARC, fontweight="bold")
+
+    ax1.set_title("Certified Exclusion Pruning & Verified Fraction vs. PCA Width m (k=10)", pad=10)
+    ax1.set_xlabel("PCA Projection Width m", labelpad=8)
+    ax1.set_ylabel("Percentage of Corpus (%)", labelpad=8)
+    ax1.set_xticks(all_widths)
+    ax1.set_xlim(10, 268)
+    ax1.set_ylim(-4, 108)
+    ax1.legend(loc="center right", bbox_to_anchor=(0.98, 0.44), fontsize=8.0)
+
+    # Right Panel: Apple Silicon M2 Max Unified-Memory Screening Latency (10k to 200k, log y-axis)
+    _style_axis(ax2, grid_axis="both")
+    rows = sorted(part_b["sizes"], key=lambda r: int(r["n_corpus"]))
+    ns = [int(r["n_corpus"]) for r in rows]
+    nq = int(rows[0]["nq"])
+
+    lat_specs = [
+        ("exact_flat_numpy_fp32_ms", "Exact Flat NumPy FP32", COLOR_FAISS, "D", "-.", 2.1),
+        ("zarc_numpy_screen_ms", "Zarc NumPy CPU Screen", COLOR_HNSWLIB, "s", "--", 2.1),
+        ("exact_flat_mlx_ms", "Exact Flat MLX", COLOR_EXACT, "^", "-", 2.2),
+        ("zarc_mlx_screen_ms", "Zarc MLX GPU Screen", COLOR_ZARC, "o", "-", 2.6),
+    ]
+    for field, label, color, marker, ls, lw in lat_specs:
+        vals = [float(r[field]) for r in rows]
+        ax2.plot(
+            ns, vals, label=label, color=color, marker=marker,
+            linestyle=ls, linewidth=lw, markersize=6.0, zorder=4 if "mlx_screen" in field else 3,
         )
 
-    ns, scaling_series = _extract_scaling_curves(data)
-    if ns and scaling_series:
-        _style_axis(ax2, grid_axis="both")
-        style_map = {
-            "Zarc MLX GPU Screen": (COLOR_ZARC, "o", "-"),
-            "Zarc NumPy CPU Screen": (COLOR_HNSWLIB, "s", "--"),
-            "Exact Flat MLX": (COLOR_EXACT, "^", "-"),
-        }
-        for label, vals in scaling_series.items():
-            color, marker, ls = style_map.get(label, (INK_PRIMARY, "o", "-"))
-            ax2.plot(
-                ns,
-                vals,
-                label=label,
-                color=color,
-                marker=marker,
-                linestyle=ls,
-                linewidth=2.3,
-                markersize=6.0,
-            )
-        ax2.set_yscale("log")
-        ax2.set_title("Apple Silicon Unified-Memory Screening Latency", pad=10)
-        ax2.set_xlabel("Corpus Size N (Vectors)", labelpad=8)
-        ax2.set_ylabel("Latency (ms, log scale)", labelpad=8)
-        ax2.set_xticks(ns)
-        ax2.set_xticklabels([f"{n // 1000}k" if n >= 1000 else str(n) for n in ns])
-        ax2.legend(loc="upper left")
-    else:
-        _draw_missing_panel(
-            ax2,
-            "Apple Silicon Unified-Memory Screening Latency",
-            "Awaiting results/pruning_mlx.json",
-        )
+    last = rows[-1]
+    z_mlx_last = float(last["zarc_mlx_screen_ms"])
+    e_mlx_last = float(last["exact_flat_mlx_ms"])
+    z_np_last = float(last["zarc_numpy_screen_ms"])
+    e_np_last = float(last["exact_flat_numpy_fp32_ms"])
+    fp16_mb = float(last["fp16_screening_rows_mb"])
+    fp32_mb = float(last["fp32_raw_vectors_mb"])
+    speedup_mlx = e_mlx_last / z_mlx_last
+    speedup_np = e_np_last / z_mlx_last
+
+    ax2.text(ns[-1] * 1.07, e_np_last, f"{e_np_last:.1f} ms", va="center", ha="left", fontsize=8.1, color=COLOR_FAISS, fontweight="bold")
+    ax2.text(ns[-1] * 1.07, z_np_last, f"{z_np_last:.1f} ms", va="center", ha="left", fontsize=8.1, color=COLOR_HNSWLIB_ALT, fontweight="bold")
+    ax2.text(ns[-1] * 1.07, e_mlx_last, f"{e_mlx_last:.1f} ms", va="center", ha="left", fontsize=8.1, color=COLOR_EXACT, fontweight="bold")
+    ax2.text(ns[-1] * 1.07, z_mlx_last, f"{z_mlx_last:.2f} ms", va="center", ha="left", fontsize=8.1, color=COLOR_ZARC, fontweight="bold")
+
+    ax2.annotate(
+        f"At 200k vectors (nq={nq}):\n"
+        f"  {speedup_mlx:.1f}x faster vs MLX Flat\n"
+        f"  {speedup_np:.0f}x faster vs NumPy Flat\n"
+        f"  4x smaller FP16 rows ({fp16_mb:.0f} vs {fp32_mb:.0f} MB)",
+        xy=(200000, z_mlx_last),
+        xytext=(18000, 0.56),
+        ha="left",
+        va="bottom",
+        fontsize=8.0,
+        color=INK_PRIMARY,
+        bbox=dict(
+            boxstyle="round,pad=0.35",
+            facecolor="#F9FAFB",
+            edgecolor=COLOR_ZARC,
+            linewidth=0.9,
+            alpha=0.96,
+        ),
+        arrowprops=dict(
+            arrowstyle="->",
+            color=COLOR_ZARC,
+            lw=1.1,
+            relpos=(1.0, 0.65),
+            shrinkA=0,
+            shrinkB=4,
+        ),
+        zorder=8,
+    )
+
+    ax2.set_xscale("log")
+    ax2.set_yscale("log")
+    ax2.minorticks_off()
+    ax2.set_xticks(ns)
+    ax2.set_xticklabels(["10k", "20k", "45.3k", "100k", "200k"])
+    ax2.xaxis.set_minor_formatter(mticker.NullFormatter())
+    ax2.set_xlim(8500, 340000)
+    ax2.set_ylim(0.48, 650.0)
+    ax2.set_yticks([0.5, 1, 2, 5, 10, 20, 50, 100, 200, 400])
+    ax2.get_yaxis().set_major_formatter(mticker.ScalarFormatter())
+
+    ax2.set_title(f"Apple Silicon M2 Max Unified-Memory Screening Latency (nq={nq})", pad=10)
+    ax2.set_xlabel("Corpus Size N (Vectors, log scale)", labelpad=8)
+    ax2.set_ylabel("Screening Latency (ms, log scale)", labelpad=8)
+    ax2.legend(loc="upper left", fontsize=8.1)
 
     fig.suptitle(
         "Why Certified Exclusion Works on Real Code Embeddings & Apple Silicon MLX",
-        fontsize=13.5,
+        fontsize=13.0,
         fontweight="bold",
         color=INK_PRIMARY,
     )

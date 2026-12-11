@@ -1,0 +1,2166 @@
+{
+  "metadata": {
+    "script": "benchmarks/02_bench_filtered_and_ranks.py",
+    "max_queries": 500,
+    "seed": 42,
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "python_version": "3.12.9",
+    "elapsed_total_s": 410.6754078329541
+  },
+  "part_a_filtered_retrieval_cliff": {
+    "dataset": "csn_python_45k",
+    "n_corpus": 45283,
+    "dim": 384,
+    "n_queries": 500,
+    "n_real_repos": 1359,
+    "gold_repo_match": true,
+    "build_times_s": {
+      "exact_flat_fp64": 0.10205524996854365,
+      "exact_flat_mlx": 0.04417145799379796,
+      "faiss_hnsw_ef64": 4.079526916029863,
+      "faiss_hnsw_ef128": 4.130970917001832,
+      "hnswlib_ef64": 84.34200670802966
+    },
+    "regimes": {
+      "unfiltered": {
+        "bucket_stats": {
+          "n_buckets": 1,
+          "mean_bucket_size": 45283.0,
+          "min_bucket_size": 45283,
+          "max_bucket_size": 45283,
+          "mean_selectivity": 1.0
+        },
+        "indices": {
+          "zarc_mlx": {
+            "index": "zarc_mlx",
+            "recall_at_10": 1.0,
+            "recall_at_50": 1.0,
+            "exact_top10_rate": 1.0,
+            "zero_recall_rate": 0.0,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 0,
+            "n_dead_ends_50": 0,
+            "reported_dead_ends_10": 0,
+            "reported_dead_ends_50": 0,
+            "reported_short_results_10": 0,
+            "reported_short_results_50": 0,
+            "rank_band_recall": {
+              "1-10": 1.0,
+              "11-25": 1.0,
+              "26-50": 1.0
+            },
+            "gold_metrics": {
+              "Recall@10": 0.826,
+              "Recall@50": 0.894,
+              "MRR@10": 0.6728476190476191,
+              "NDCG@10": 0.7103157395005603
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 413,
+                "11-25": 24,
+                "26-50": 10,
+                ">50": 53
+              },
+              "n_borderline": 34,
+              "n_borderline_survived": 34,
+              "borderline_survival_rate": 1.0,
+              "survival_by_band": {
+                "1-10": 1.0,
+                "11-25": 1.0,
+                "26-50": 1.0,
+                ">50": 0.0
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 1.0,
+              "independent_chain_survival": 1.0,
+              "empirical_correlated_chain_survival": 1.0,
+              "analytical_grouped_chain_survival": 1.0000000000000004,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 138
+            },
+            "batch_qps": 188.0066985693777,
+            "batch_10_ms": 2659.479708992876,
+            "batch_50_qps": 85.2758236159293,
+            "batch_50_ms": 5863.326542021241,
+            "single_query_p50_ms": 8.342166489455849,
+            "single_query_p99_ms": 26.90200822427867,
+            "single_query_mean_ms": 9.584287595935166,
+            "n_single_queries_timed": 50,
+            "tie_aware_exact_recall_10": 1.0,
+            "tie_aware_exact_recall_50": 1.0,
+            "zarc_stats_k10": {
+              "mean_survivors": 14556.222,
+              "mean_verified": 2864.512,
+              "survivor_rate": 0.3214500364375152,
+              "verified_rate": 0.0632579996908332,
+              "pruned_rate": 0.6785499635624848,
+              "screen_ms": 13.566958019509912,
+              "verify_ms": 2644.5991250220686,
+              "total_ms": 2658.2541670068167,
+              "backend": "mlx"
+            },
+            "zarc_stats_k50": {
+              "mean_survivors": 26507.49,
+              "mean_verified": 7881.6,
+              "survivor_rate": 0.5853739814058256,
+              "verified_rate": 0.17405207252169688,
+              "pruned_rate": 0.41462601859417436,
+              "screen_ms": 14.923917013220489,
+              "verify_ms": 5847.467083018273,
+              "total_ms": 5862.501249997877,
+              "backend": "mlx"
+            },
+            "build_time_s": 0.34651308303000405
+          },
+          "exact_flat_mlx": {
+            "index": "exact_flat_mlx",
+            "recall_at_10": 1.0,
+            "recall_at_50": 1.0,
+            "exact_top10_rate": 1.0,
+            "zero_recall_rate": 0.0,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 0,
+            "n_dead_ends_50": 0,
+            "reported_dead_ends_10": 0,
+            "reported_dead_ends_50": 0,
+            "reported_short_results_10": 0,
+            "reported_short_results_50": 0,
+            "rank_band_recall": {
+              "1-10": 1.0,
+              "11-25": 1.0,
+              "26-50": 1.0
+            },
+            "gold_metrics": {
+              "Recall@10": 0.826,
+              "Recall@50": 0.894,
+              "MRR@10": 0.6728476190476191,
+              "NDCG@10": 0.7103157395005603
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 413,
+                "11-25": 24,
+                "26-50": 10,
+                ">50": 53
+              },
+              "n_borderline": 34,
+              "n_borderline_survived": 34,
+              "borderline_survival_rate": 1.0,
+              "survival_by_band": {
+                "1-10": 1.0,
+                "11-25": 1.0,
+                "26-50": 1.0,
+                ">50": 0.0
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 1.0,
+              "independent_chain_survival": 1.0,
+              "empirical_correlated_chain_survival": 1.0,
+              "analytical_grouped_chain_survival": 1.0000000000000004,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 138
+            },
+            "batch_qps": 3278.1923251031,
+            "batch_10_ms": 152.52308297203854,
+            "batch_50_qps": 25048.269292255383,
+            "batch_50_ms": 19.961458980105817,
+            "single_query_p50_ms": 0.5988955090288073,
+            "single_query_p99_ms": 5.198047445737741,
+            "single_query_mean_ms": 0.8654357772320509,
+            "n_single_queries_timed": 50,
+            "build_time_s": 0.04417145799379796
+          },
+          "faiss_hnsw_ef64": {
+            "index": "faiss_hnsw_ef64",
+            "recall_at_10": 0.9882000000000001,
+            "recall_at_50": 0.94612,
+            "exact_top10_rate": 0.91,
+            "zero_recall_rate": 0.0,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 0,
+            "n_dead_ends_50": 0,
+            "reported_dead_ends_10": 0,
+            "reported_dead_ends_50": 0,
+            "reported_short_results_10": 0,
+            "reported_short_results_50": 0,
+            "rank_band_recall": {
+              "1-10": 0.9882,
+              "11-25": 0.9633333333333334,
+              "26-50": 0.91896
+            },
+            "gold_metrics": {
+              "Recall@10": 0.822,
+              "Recall@50": 0.884,
+              "MRR@10": 0.6674007936507937,
+              "NDCG@10": 0.7051726066056446
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 413,
+                "11-25": 24,
+                "26-50": 10,
+                ">50": 53
+              },
+              "n_borderline": 34,
+              "n_borderline_survived": 31,
+              "borderline_survival_rate": 0.9117647058823529,
+              "survival_by_band": {
+                "1-10": 0.9903147699757869,
+                "11-25": 0.9583333333333334,
+                "26-50": 0.8,
+                ">50": 0.03773584905660377
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 0.91,
+              "independent_chain_survival": 0.6240321451000002,
+              "empirical_correlated_chain_survival": 0.7415,
+              "analytical_grouped_chain_survival": 0.7597520821450368,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 138
+            },
+            "batch_qps": 26862.58445673371,
+            "batch_10_ms": 18.613249994814396,
+            "batch_50_qps": 26249.130512321564,
+            "batch_50_ms": 19.04824998928234,
+            "single_query_p50_ms": 0.22677099332213402,
+            "single_query_p99_ms": 0.38844346650876077,
+            "single_query_mean_ms": 0.23762429947964847,
+            "n_single_queries_timed": 50,
+            "build_time_s": 4.079526916029863
+          },
+          "faiss_hnsw_ef128": {
+            "index": "faiss_hnsw_ef128",
+            "recall_at_10": 0.996,
+            "recall_at_50": 0.9845600000000001,
+            "exact_top10_rate": 0.962,
+            "zero_recall_rate": 0.0,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 0,
+            "n_dead_ends_50": 0,
+            "reported_dead_ends_10": 0,
+            "reported_dead_ends_50": 0,
+            "reported_short_results_10": 0,
+            "reported_short_results_50": 0,
+            "rank_band_recall": {
+              "1-10": 0.996,
+              "11-25": 0.9909333333333333,
+              "26-50": 0.97616
+            },
+            "gold_metrics": {
+              "Recall@10": 0.82,
+              "Recall@50": 0.886,
+              "MRR@10": 0.668597619047619,
+              "NDCG@10": 0.7056848097469888
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 413,
+                "11-25": 24,
+                "26-50": 10,
+                ">50": 53
+              },
+              "n_borderline": 34,
+              "n_borderline_survived": 33,
+              "borderline_survival_rate": 0.9705882352941176,
+              "survival_by_band": {
+                "1-10": 0.9927360774818402,
+                "11-25": 1.0,
+                "26-50": 0.9,
+                ">50": 0.0
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 0.962,
+              "independent_chain_survival": 0.8239016264448319,
+              "empirical_correlated_chain_survival": 0.8604,
+              "analytical_grouped_chain_survival": 0.8785542131686409,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 138
+            },
+            "batch_qps": 15867.223071181563,
+            "batch_10_ms": 31.511500012129545,
+            "batch_50_qps": 17054.223894876883,
+            "batch_50_ms": 29.318250017240644,
+            "single_query_p50_ms": 0.39335450856015086,
+            "single_query_p99_ms": 0.6296426575863733,
+            "single_query_mean_ms": 0.4082150210160762,
+            "n_single_queries_timed": 50,
+            "build_time_s": 4.130970917001832
+          },
+          "hnswlib_ef64": {
+            "index": "hnswlib_ef64",
+            "recall_at_10": 0.985,
+            "recall_at_50": 0.9426800000000001,
+            "exact_top10_rate": 0.9,
+            "zero_recall_rate": 0.0,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 0,
+            "n_dead_ends_50": 0,
+            "reported_dead_ends_10": 0,
+            "reported_dead_ends_50": 0,
+            "reported_short_results_10": 0,
+            "reported_short_results_50": 0,
+            "rank_band_recall": {
+              "1-10": 0.985,
+              "11-25": 0.9613333333333334,
+              "26-50": 0.91456
+            },
+            "gold_metrics": {
+              "Recall@10": 0.826,
+              "Recall@50": 0.888,
+              "MRR@10": 0.6691976190476192,
+              "NDCG@10": 0.7074191987048961
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 413,
+                "11-25": 24,
+                "26-50": 10,
+                ">50": 53
+              },
+              "n_borderline": 34,
+              "n_borderline_survived": 31,
+              "borderline_survival_rate": 0.9117647058823529,
+              "survival_by_band": {
+                "1-10": 0.9927360774818402,
+                "11-25": 0.9583333333333334,
+                "26-50": 0.8,
+                ">50": 0.05660377358490566
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 0.9,
+              "independent_chain_survival": 0.5904900000000001,
+              "empirical_correlated_chain_survival": 0.6785,
+              "analytical_grouped_chain_survival": 0.7124895268331626,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 138
+            },
+            "batch_qps": 1795.676280952063,
+            "batch_10_ms": 278.4466249868274,
+            "batch_50_qps": 1792.2576259985208,
+            "batch_50_ms": 278.9777500438504,
+            "single_query_p50_ms": 0.5887499719392508,
+            "single_query_p99_ms": 0.7820812816498801,
+            "single_query_mean_ms": 0.59285907773301,
+            "n_single_queries_timed": 50,
+            "build_time_s": 84.34200670802966
+          }
+        }
+      },
+      "sel_10pct": {
+        "bucket_stats": {
+          "n_buckets": 10,
+          "mean_bucket_size": 4528.3,
+          "min_bucket_size": 4528,
+          "max_bucket_size": 4529,
+          "mean_selectivity": 0.1
+        },
+        "indices": {
+          "zarc_mlx": {
+            "index": "zarc_mlx",
+            "recall_at_10": 1.0,
+            "recall_at_50": 1.0,
+            "exact_top10_rate": 1.0,
+            "zero_recall_rate": 0.0,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 0,
+            "n_dead_ends_50": 0,
+            "reported_dead_ends_10": 0,
+            "reported_dead_ends_50": 0,
+            "reported_short_results_10": 0,
+            "reported_short_results_50": 0,
+            "rank_band_recall": {
+              "1-10": 1.0,
+              "11-25": 1.0,
+              "26-50": 1.0
+            },
+            "gold_metrics": {
+              "Recall@10": 0.91,
+              "Recall@50": 0.95,
+              "MRR@10": 0.7477253968253967,
+              "NDCG@10": 0.7870270142641027
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 455,
+                "11-25": 13,
+                "26-50": 7,
+                ">50": 25
+              },
+              "n_borderline": 20,
+              "n_borderline_survived": 20,
+              "borderline_survival_rate": 1.0,
+              "survival_by_band": {
+                "1-10": 1.0,
+                "11-25": 1.0,
+                "26-50": 1.0,
+                ">50": 0.0
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 1.0,
+              "independent_chain_survival": 1.0,
+              "empirical_correlated_chain_survival": 1.0,
+              "analytical_grouped_chain_survival": 1.0000000000000004,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 138
+            },
+            "batch_qps": 648.5544510772958,
+            "batch_10_ms": 770.9452909766696,
+            "batch_50_qps": 391.52448650803524,
+            "batch_50_ms": 1277.0593340392224,
+            "single_query_p50_ms": 1.9256875093560666,
+            "single_query_p99_ms": 3.8298878900241107,
+            "single_query_mean_ms": 2.1585549775045365,
+            "n_single_queries_timed": 50,
+            "tie_aware_exact_recall_10": 1.0,
+            "tie_aware_exact_recall_50": 1.0,
+            "zarc_stats_k10": {
+              "mean_survivors": 3622.488,
+              "mean_verified": 794.244,
+              "survivor_rate": 0.7999689065575805,
+              "verified_rate": 0.17539616534821342,
+              "pruned_rate": 0.20003109344241954,
+              "screen_ms": 73.54974903864786,
+              "verify_ms": 696.9904570723884,
+              "total_ms": 770.90862498153,
+              "backend": "mlx"
+            },
+            "zarc_stats_k50": {
+              "mean_survivors": 4361.664,
+              "mean_verified": 1966.112,
+              "survivor_rate": 0.9632041792413288,
+              "verified_rate": 0.43418458993093634,
+              "pruned_rate": 0.03679582075867116,
+              "screen_ms": 10.338125051930547,
+              "verify_ms": 1266.273082990665,
+              "total_ms": 1277.0082500064746,
+              "backend": "mlx"
+            },
+            "build_time_s": 0.4186242090072483
+          },
+          "exact_flat_mlx": {
+            "index": "exact_flat_mlx",
+            "recall_at_10": 1.0,
+            "recall_at_50": 1.0,
+            "exact_top10_rate": 1.0,
+            "zero_recall_rate": 0.0,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 0,
+            "n_dead_ends_50": 0,
+            "reported_dead_ends_10": 0,
+            "reported_dead_ends_50": 0,
+            "reported_short_results_10": 0,
+            "reported_short_results_50": 0,
+            "rank_band_recall": {
+              "1-10": 1.0,
+              "11-25": 1.0,
+              "26-50": 1.0
+            },
+            "gold_metrics": {
+              "Recall@10": 0.91,
+              "Recall@50": 0.95,
+              "MRR@10": 0.7477253968253967,
+              "NDCG@10": 0.7870270142641027
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 455,
+                "11-25": 13,
+                "26-50": 7,
+                ">50": 25
+              },
+              "n_borderline": 20,
+              "n_borderline_survived": 20,
+              "borderline_survival_rate": 1.0,
+              "survival_by_band": {
+                "1-10": 1.0,
+                "11-25": 1.0,
+                "26-50": 1.0,
+                ">50": 0.0
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 1.0,
+              "independent_chain_survival": 1.0,
+              "empirical_correlated_chain_survival": 1.0,
+              "analytical_grouped_chain_survival": 1.0000000000000004,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 138
+            },
+            "batch_qps": 292.65781529953705,
+            "batch_10_ms": 1708.479917026125,
+            "batch_50_qps": 290.00847585292934,
+            "batch_50_ms": 1724.0875409916043,
+            "single_query_p50_ms": 4.440166987478733,
+            "single_query_p99_ms": 12.953808578313296,
+            "single_query_mean_ms": 4.75083417724818,
+            "n_single_queries_timed": 50,
+            "build_time_s": 0.04417145799379796
+          },
+          "faiss_hnsw_ef64": {
+            "index": "faiss_hnsw_ef64",
+            "recall_at_10": 0.942,
+            "recall_at_50": 0.7455999999999999,
+            "exact_top10_rate": 0.68,
+            "zero_recall_rate": 0.0,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 0,
+            "n_dead_ends_50": 0,
+            "reported_dead_ends_10": 0,
+            "reported_dead_ends_50": 0,
+            "reported_short_results_10": 0,
+            "reported_short_results_50": 0,
+            "rank_band_recall": {
+              "1-10": 0.942,
+              "11-25": 0.8105333333333333,
+              "26-50": 0.62808
+            },
+            "gold_metrics": {
+              "Recall@10": 0.898,
+              "Recall@50": 0.934,
+              "MRR@10": 0.7405079365079363,
+              "NDCG@10": 0.7787855947736314
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 455,
+                "11-25": 13,
+                "26-50": 7,
+                ">50": 25
+              },
+              "n_borderline": 20,
+              "n_borderline_survived": 16,
+              "borderline_survival_rate": 0.8,
+              "survival_by_band": {
+                "1-10": 0.9868131868131869,
+                "11-25": 0.7692307692307693,
+                "26-50": 0.8571428571428571,
+                ">50": 0.08
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 0.68,
+              "independent_chain_survival": 0.14539335680000004,
+              "empirical_correlated_chain_survival": 0.3114,
+              "analytical_grouped_chain_survival": 0.34967633692353955,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 138
+            },
+            "batch_qps": 9623.874909619895,
+            "batch_10_ms": 51.95412499597296,
+            "batch_50_qps": 8810.786163264553,
+            "batch_50_ms": 56.74862500745803,
+            "single_query_p50_ms": 3.5651874786708504,
+            "single_query_p99_ms": 3.920612490037456,
+            "single_query_mean_ms": 3.5927265812642872,
+            "n_single_queries_timed": 50,
+            "build_time_s": 4.079526916029863
+          },
+          "faiss_hnsw_ef128": {
+            "index": "faiss_hnsw_ef128",
+            "recall_at_10": 0.9752000000000001,
+            "recall_at_50": 0.8659199999999999,
+            "exact_top10_rate": 0.842,
+            "zero_recall_rate": 0.0,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 0,
+            "n_dead_ends_50": 0,
+            "reported_dead_ends_10": 0,
+            "reported_dead_ends_50": 0,
+            "reported_short_results_10": 0,
+            "reported_short_results_50": 0,
+            "rank_band_recall": {
+              "1-10": 0.9752,
+              "11-25": 0.9126666666666666,
+              "26-50": 0.79416
+            },
+            "gold_metrics": {
+              "Recall@10": 0.902,
+              "Recall@50": 0.942,
+              "MRR@10": 0.7417222222222221,
+              "NDCG@10": 0.7805797748321154
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 455,
+                "11-25": 13,
+                "26-50": 7,
+                ">50": 25
+              },
+              "n_borderline": 20,
+              "n_borderline_survived": 18,
+              "borderline_survival_rate": 0.9,
+              "survival_by_band": {
+                "1-10": 0.9912087912087912,
+                "11-25": 0.8461538461538461,
+                "26-50": 1.0,
+                ">50": 0.08
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 0.842,
+              "independent_chain_survival": 0.4232144206752319,
+              "empirical_correlated_chain_survival": 0.5598,
+              "analytical_grouped_chain_survival": 0.5924252818665519,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 138
+            },
+            "batch_qps": 6335.696875059305,
+            "batch_10_ms": 78.91791698057204,
+            "batch_50_qps": 6738.4687371826185,
+            "batch_50_ms": 74.20083397300914,
+            "single_query_p50_ms": 3.821708000032231,
+            "single_query_p99_ms": 5.250989652704446,
+            "single_query_mean_ms": 3.8861425779759884,
+            "n_single_queries_timed": 50,
+            "build_time_s": 4.130970917001832
+          },
+          "hnswlib_ef64": {
+            "index": "hnswlib_ef64",
+            "recall_at_10": 0.9996,
+            "recall_at_50": 0.98672,
+            "exact_top10_rate": 0.996,
+            "zero_recall_rate": 0.0,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 0,
+            "n_dead_ends_50": 0,
+            "reported_dead_ends_10": 0,
+            "reported_dead_ends_50": 0,
+            "reported_short_results_10": 0,
+            "reported_short_results_50": 0,
+            "rank_band_recall": {
+              "1-10": 0.9996,
+              "11-25": 0.9957333333333334,
+              "26-50": 0.97616
+            },
+            "gold_metrics": {
+              "Recall@10": 0.91,
+              "Recall@50": 0.948,
+              "MRR@10": 0.7477253968253967,
+              "NDCG@10": 0.7870270142641027
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 455,
+                "11-25": 13,
+                "26-50": 7,
+                ">50": 25
+              },
+              "n_borderline": 20,
+              "n_borderline_survived": 19,
+              "borderline_survival_rate": 0.95,
+              "survival_by_band": {
+                "1-10": 1.0,
+                "11-25": 0.9230769230769231,
+                "26-50": 1.0,
+                ">50": 0.0
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 0.996,
+              "independent_chain_survival": 0.980159361278976,
+              "empirical_correlated_chain_survival": 0.996,
+              "analytical_grouped_chain_survival": 0.9960000000000006,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 138
+            },
+            "batch_qps": 291.6101003774433,
+            "batch_10_ms": 1714.6182500291616,
+            "batch_50_qps": 294.53771710159236,
+            "batch_50_ms": 1697.5754579761997,
+            "single_query_p50_ms": 3.730186988832429,
+            "single_query_p99_ms": 5.9897954761981955,
+            "single_query_mean_ms": 3.6459674418438226,
+            "n_single_queries_timed": 50,
+            "build_time_s": 84.34200670802966
+          }
+        }
+      },
+      "sel_1pct": {
+        "bucket_stats": {
+          "n_buckets": 100,
+          "mean_bucket_size": 452.83,
+          "min_bucket_size": 417,
+          "max_bucket_size": 1563,
+          "mean_selectivity": 0.01
+        },
+        "indices": {
+          "zarc_mlx": {
+            "index": "zarc_mlx",
+            "recall_at_10": 1.0,
+            "recall_at_50": 1.0,
+            "exact_top10_rate": 1.0,
+            "zero_recall_rate": 0.0,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 0,
+            "n_dead_ends_50": 0,
+            "reported_dead_ends_10": 0,
+            "reported_dead_ends_50": 0,
+            "reported_short_results_10": 0,
+            "reported_short_results_50": 0,
+            "rank_band_recall": {
+              "1-10": 1.0,
+              "11-25": 1.0,
+              "26-50": 1.0
+            },
+            "gold_metrics": {
+              "Recall@10": 0.94,
+              "Recall@50": 0.97,
+              "MRR@10": 0.7819896825396827,
+              "NDCG@10": 0.8205326240811233
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 470,
+                "11-25": 10,
+                "26-50": 5,
+                ">50": 15
+              },
+              "n_borderline": 15,
+              "n_borderline_survived": 15,
+              "borderline_survival_rate": 1.0,
+              "survival_by_band": {
+                "1-10": 1.0,
+                "11-25": 1.0,
+                "26-50": 1.0,
+                ">50": 0.0
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 1.0,
+              "independent_chain_survival": 1.0,
+              "empirical_correlated_chain_survival": 1.0,
+              "analytical_grouped_chain_survival": 1.0000000000000004,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 138
+            },
+            "batch_qps": 1929.3749071309992,
+            "batch_10_ms": 259.1512920334935,
+            "batch_50_qps": 1527.596408096981,
+            "batch_50_ms": 327.3115839692764,
+            "single_query_p50_ms": 0.8899374806787819,
+            "single_query_p99_ms": 2.283732526702806,
+            "single_query_mean_ms": 1.0724441788624972,
+            "n_single_queries_timed": 50,
+            "tie_aware_exact_recall_10": 1.0,
+            "tie_aware_exact_recall_50": 1.0,
+            "zarc_stats_k10": {
+              "mean_survivors": 384.648,
+              "mean_verified": 163.332,
+              "survivor_rate": 0.6858622312882473,
+              "verified_rate": 0.2912357531061438,
+              "pruned_rate": 0.3141377687117527,
+              "screen_ms": 68.78578651230782,
+              "verify_ms": 189.3805043073371,
+              "total_ms": 259.1234580031596,
+              "backend": "mlx"
+            },
+            "zarc_stats_k50": {
+              "mean_survivors": 534.766,
+              "mean_verified": 329.41,
+              "survivor_rate": 0.9535362252685334,
+              "verified_rate": 0.5873678729868907,
+              "pruned_rate": 0.04646377473146657,
+              "screen_ms": 47.126876132097095,
+              "verify_ms": 279.20686721336097,
+              "total_ms": 327.28274998953566,
+              "backend": "mlx"
+            },
+            "build_time_s": 0.31887404195731506
+          },
+          "exact_flat_mlx": {
+            "index": "exact_flat_mlx",
+            "recall_at_10": 1.0,
+            "recall_at_50": 0.9999600000000001,
+            "exact_top10_rate": 1.0,
+            "zero_recall_rate": 0.0,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 0,
+            "n_dead_ends_50": 0,
+            "reported_dead_ends_10": 0,
+            "reported_dead_ends_50": 0,
+            "reported_short_results_10": 0,
+            "reported_short_results_50": 0,
+            "rank_band_recall": {
+              "1-10": 1.0,
+              "11-25": 1.0,
+              "26-50": 0.99992
+            },
+            "gold_metrics": {
+              "Recall@10": 0.94,
+              "Recall@50": 0.97,
+              "MRR@10": 0.7819896825396827,
+              "NDCG@10": 0.8205326240811233
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 470,
+                "11-25": 10,
+                "26-50": 5,
+                ">50": 15
+              },
+              "n_borderline": 15,
+              "n_borderline_survived": 15,
+              "borderline_survival_rate": 1.0,
+              "survival_by_band": {
+                "1-10": 1.0,
+                "11-25": 1.0,
+                "26-50": 1.0,
+                ">50": 0.0
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 1.0,
+              "independent_chain_survival": 1.0,
+              "empirical_correlated_chain_survival": 1.0,
+              "analytical_grouped_chain_survival": 1.0000000000000004,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 138
+            },
+            "batch_qps": 290.59498068576164,
+            "batch_10_ms": 1720.607833005488,
+            "batch_50_qps": 296.4914463582832,
+            "batch_50_ms": 1686.3892909605056,
+            "single_query_p50_ms": 4.4944170222152025,
+            "single_query_p99_ms": 9.973136993357892,
+            "single_query_mean_ms": 4.734015077119693,
+            "n_single_queries_timed": 50,
+            "build_time_s": 0.04417145799379796
+          },
+          "faiss_hnsw_ef64": {
+            "index": "faiss_hnsw_ef64",
+            "recall_at_10": 0.8558,
+            "recall_at_50": 0.5485599999999999,
+            "exact_top10_rate": 0.496,
+            "zero_recall_rate": 0.002,
+            "zero_recall_rate_50": 0.002,
+            "n_dead_ends": 14,
+            "n_dead_ends_50": 311,
+            "reported_dead_ends_10": 14,
+            "reported_dead_ends_50": 311,
+            "reported_short_results_10": 14,
+            "reported_short_results_50": 311,
+            "rank_band_recall": {
+              "1-10": 0.8558,
+              "11-25": 0.6046666666666667,
+              "26-50": 0.392
+            },
+            "gold_metrics": {
+              "Recall@10": 0.918,
+              "Recall@50": 0.942,
+              "MRR@10": 0.7699928571428571,
+              "NDCG@10": 0.8063911476481015
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 470,
+                "11-25": 10,
+                "26-50": 5,
+                ">50": 15
+              },
+              "n_borderline": 15,
+              "n_borderline_survived": 11,
+              "borderline_survival_rate": 0.7333333333333333,
+              "survival_by_band": {
+                "1-10": 0.9744680851063829,
+                "11-25": 0.9,
+                "26-50": 0.4,
+                ">50": 0.13333333333333333
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 0.496,
+              "independent_chain_survival": 0.030019840638976,
+              "empirical_correlated_chain_survival": 0.1444,
+              "analytical_grouped_chain_survival": 0.17127204138764338,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 138
+            },
+            "batch_qps": 1621.8467056533502,
+            "batch_10_ms": 308.2905420451425,
+            "batch_50_qps": 1620.3835593366082,
+            "batch_50_ms": 308.5689169820398,
+            "single_query_p50_ms": 3.634104010416195,
+            "single_query_p99_ms": 3.848227764829062,
+            "single_query_mean_ms": 3.625828264048323,
+            "n_single_queries_timed": 50,
+            "build_time_s": 4.079526916029863
+          },
+          "faiss_hnsw_ef128": {
+            "index": "faiss_hnsw_ef128",
+            "recall_at_10": 0.9144000000000001,
+            "recall_at_50": 0.6584000000000001,
+            "exact_top10_rate": 0.624,
+            "zero_recall_rate": 0.0,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 1,
+            "n_dead_ends_50": 227,
+            "reported_dead_ends_10": 1,
+            "reported_dead_ends_50": 227,
+            "reported_short_results_10": 1,
+            "reported_short_results_50": 227,
+            "rank_band_recall": {
+              "1-10": 0.9144,
+              "11-25": 0.7262666666666666,
+              "26-50": 0.51528
+            },
+            "gold_metrics": {
+              "Recall@10": 0.924,
+              "Recall@50": 0.952,
+              "MRR@10": 0.7718817460317461,
+              "NDCG@10": 0.8092024867155149
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 470,
+                "11-25": 10,
+                "26-50": 5,
+                ">50": 15
+              },
+              "n_borderline": 15,
+              "n_borderline_survived": 13,
+              "borderline_survival_rate": 0.8666666666666667,
+              "survival_by_band": {
+                "1-10": 0.9829787234042553,
+                "11-25": 0.9,
+                "26-50": 0.8,
+                ">50": 0.06666666666666667
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 0.624,
+              "independent_chain_survival": 0.094606929690624,
+              "empirical_correlated_chain_survival": 0.2349,
+              "analytical_grouped_chain_survival": 0.2794967346822973,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 138
+            },
+            "batch_qps": 1522.2470684075586,
+            "batch_10_ms": 328.46179202897474,
+            "batch_50_qps": 1520.717687567194,
+            "batch_50_ms": 328.79212498664856,
+            "single_query_p50_ms": 3.8020619831513613,
+            "single_query_p99_ms": 4.167957357130944,
+            "single_query_mean_ms": 3.830876605352387,
+            "n_single_queries_timed": 50,
+            "build_time_s": 4.130970917001832
+          },
+          "hnswlib_ef64": {
+            "index": "hnswlib_ef64",
+            "recall_at_10": 1.0,
+            "recall_at_50": 0.99892,
+            "exact_top10_rate": 1.0,
+            "zero_recall_rate": 0.0,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 0,
+            "n_dead_ends_50": 0,
+            "reported_dead_ends_10": 0,
+            "reported_dead_ends_50": 0,
+            "reported_short_results_10": 0,
+            "reported_short_results_50": 0,
+            "rank_band_recall": {
+              "1-10": 1.0,
+              "11-25": 0.9998666666666667,
+              "26-50": 0.99792
+            },
+            "gold_metrics": {
+              "Recall@10": 0.94,
+              "Recall@50": 0.97,
+              "MRR@10": 0.7819896825396827,
+              "NDCG@10": 0.8205326240811233
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 470,
+                "11-25": 10,
+                "26-50": 5,
+                ">50": 15
+              },
+              "n_borderline": 15,
+              "n_borderline_survived": 15,
+              "borderline_survival_rate": 1.0,
+              "survival_by_band": {
+                "1-10": 1.0,
+                "11-25": 1.0,
+                "26-50": 1.0,
+                ">50": 0.0
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 1.0,
+              "independent_chain_survival": 1.0,
+              "empirical_correlated_chain_survival": 1.0,
+              "analytical_grouped_chain_survival": 1.0000000000000004,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 138
+            },
+            "batch_qps": 77.18193921001429,
+            "batch_10_ms": 6478.199500008486,
+            "batch_50_qps": 75.43463172142056,
+            "batch_50_ms": 6628.2553329947405,
+            "single_query_p50_ms": 14.303874515462667,
+            "single_query_p99_ms": 26.201199395582073,
+            "single_query_mean_ms": 13.59614991932176,
+            "n_single_queries_timed": 50,
+            "build_time_s": 84.34200670802966
+          }
+        }
+      },
+      "sel_0.1pct": {
+        "bucket_stats": {
+          "n_buckets": 1000,
+          "mean_bucket_size": 45.283,
+          "min_bucket_size": 8,
+          "max_bucket_size": 1563,
+          "mean_selectivity": 0.001
+        },
+        "indices": {
+          "zarc_mlx": {
+            "index": "zarc_mlx",
+            "recall_at_10": 1.0,
+            "recall_at_50": 1.0,
+            "exact_top10_rate": 1.0,
+            "zero_recall_rate": 0.0,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 0,
+            "n_dead_ends_50": 0,
+            "reported_dead_ends_10": 0,
+            "reported_dead_ends_50": 0,
+            "reported_short_results_10": 0,
+            "reported_short_results_50": 0,
+            "rank_band_recall": {
+              "1-10": 1.0,
+              "11-25": 1.0,
+              "26-50": 1.0
+            },
+            "gold_metrics": {
+              "Recall@10": 0.946,
+              "Recall@50": 0.978,
+              "MRR@10": 0.7878896825396825,
+              "NDCG@10": 0.8265324534152377
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 473,
+                "11-25": 9,
+                "26-50": 7,
+                ">50": 11
+              },
+              "n_borderline": 16,
+              "n_borderline_survived": 16,
+              "borderline_survival_rate": 1.0,
+              "survival_by_band": {
+                "1-10": 1.0,
+                "11-25": 1.0,
+                "26-50": 1.0,
+                ">50": 0.0
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 1.0,
+              "independent_chain_survival": 1.0,
+              "empirical_correlated_chain_survival": 1.0,
+              "analytical_grouped_chain_survival": 1.0000000000000004,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 138
+            },
+            "batch_qps": 2299.4778612957857,
+            "batch_10_ms": 217.44066703831777,
+            "batch_50_qps": 2137.902556452959,
+            "batch_50_ms": 233.8740830309689,
+            "single_query_p50_ms": 0.7337080023717135,
+            "single_query_p99_ms": 1.8531609239289537,
+            "single_query_mean_ms": 0.7905167387798429,
+            "n_single_queries_timed": 50,
+            "tie_aware_exact_recall_10": 1.0,
+            "tie_aware_exact_recall_50": 1.0,
+            "zarc_stats_k10": {
+              "mean_survivors": 254.284,
+              "mean_verified": 98.75,
+              "survivor_rate": 0.688967161590983,
+              "verified_rate": 0.2675571691774141,
+              "pruned_rate": 0.31103283840901697,
+              "screen_ms": 68.8540018745698,
+              "verify_ms": 147.33529015211388,
+              "total_ms": 217.41354203550145,
+              "backend": "mlx"
+            },
+            "zarc_stats_k50": {
+              "mean_survivors": 332.952,
+              "mean_verified": 192.064,
+              "survivor_rate": 0.9021133629565405,
+              "verified_rate": 0.5203858242115531,
+              "pruned_rate": 0.09788663704345946,
+              "screen_ms": 22.302083089016378,
+              "verify_ms": 210.3309598751366,
+              "total_ms": 233.84716594591737,
+              "backend": "mlx"
+            },
+            "build_time_s": 0.34865112497936934
+          },
+          "exact_flat_mlx": {
+            "index": "exact_flat_mlx",
+            "recall_at_10": 1.0,
+            "recall_at_50": 1.0,
+            "exact_top10_rate": 1.0,
+            "zero_recall_rate": 0.0,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 0,
+            "n_dead_ends_50": 0,
+            "reported_dead_ends_10": 0,
+            "reported_dead_ends_50": 0,
+            "reported_short_results_10": 0,
+            "reported_short_results_50": 84,
+            "rank_band_recall": {
+              "1-10": 1.0,
+              "11-25": 1.0,
+              "26-50": 1.0
+            },
+            "gold_metrics": {
+              "Recall@10": 0.946,
+              "Recall@50": 0.978,
+              "MRR@10": 0.7878896825396825,
+              "NDCG@10": 0.8265324534152377
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 473,
+                "11-25": 9,
+                "26-50": 7,
+                ">50": 11
+              },
+              "n_borderline": 16,
+              "n_borderline_survived": 16,
+              "borderline_survival_rate": 1.0,
+              "survival_by_band": {
+                "1-10": 1.0,
+                "11-25": 1.0,
+                "26-50": 1.0,
+                ">50": 0.0
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 1.0,
+              "independent_chain_survival": 1.0,
+              "empirical_correlated_chain_survival": 1.0,
+              "analytical_grouped_chain_survival": 1.0000000000000004,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 138
+            },
+            "batch_qps": 294.56940667138485,
+            "batch_10_ms": 1697.3928340012208,
+            "batch_50_qps": 293.4349289247974,
+            "batch_50_ms": 1703.9552920032293,
+            "single_query_p50_ms": 4.434750502696261,
+            "single_query_p99_ms": 10.808006247389109,
+            "single_query_mean_ms": 4.713782544713467,
+            "n_single_queries_timed": 50,
+            "build_time_s": 0.04417145799379796
+          },
+          "faiss_hnsw_ef64": {
+            "index": "faiss_hnsw_ef64",
+            "recall_at_10": 0.8238000000000001,
+            "recall_at_50": 0.5168016718034133,
+            "exact_top10_rate": 0.484,
+            "zero_recall_rate": 0.004,
+            "zero_recall_rate_50": 0.004,
+            "n_dead_ends": 80,
+            "n_dead_ends_50": 330,
+            "reported_dead_ends_10": 80,
+            "reported_dead_ends_50": 330,
+            "reported_short_results_10": 80,
+            "reported_short_results_50": 330,
+            "rank_band_recall": {
+              "1-10": 0.8238,
+              "11-25": 0.5541333333333334,
+              "26-50": 0.37541068649489884
+            },
+            "gold_metrics": {
+              "Recall@10": 0.92,
+              "Recall@50": 0.944,
+              "MRR@10": 0.7746595238095237,
+              "NDCG@10": 0.8104669222428196
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 473,
+                "11-25": 9,
+                "26-50": 7,
+                ">50": 11
+              },
+              "n_borderline": 16,
+              "n_borderline_survived": 10,
+              "borderline_survival_rate": 0.625,
+              "survival_by_band": {
+                "1-10": 0.9704016913319239,
+                "11-25": 0.8888888888888888,
+                "26-50": 0.2857142857142857,
+                ">50": 0.2727272727272727
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 0.484,
+              "independent_chain_survival": 0.026559922791423995,
+              "empirical_correlated_chain_survival": 0.1334,
+              "analytical_grouped_chain_survival": 0.15857373891850768,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 138
+            },
+            "batch_qps": 949.7028645284056,
+            "batch_10_ms": 526.4804589678533,
+            "batch_50_qps": 960.26626208097,
+            "batch_50_ms": 520.6889169639908,
+            "single_query_p50_ms": 3.6439164832700044,
+            "single_query_p99_ms": 3.9494299760553986,
+            "single_query_mean_ms": 3.656719159334898,
+            "n_single_queries_timed": 50,
+            "build_time_s": 4.079526916029863
+          },
+          "faiss_hnsw_ef128": {
+            "index": "faiss_hnsw_ef128",
+            "recall_at_10": 0.876,
+            "recall_at_50": 0.6067542451965886,
+            "exact_top10_rate": 0.578,
+            "zero_recall_rate": 0.0,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 49,
+            "n_dead_ends_50": 281,
+            "reported_dead_ends_10": 49,
+            "reported_dead_ends_50": 281,
+            "reported_short_results_10": 49,
+            "reported_short_results_50": 281,
+            "rank_band_recall": {
+              "1-10": 0.876,
+              "11-25": 0.6522666666666667,
+              "26-50": 0.47847138163582914
+            },
+            "gold_metrics": {
+              "Recall@10": 0.93,
+              "Recall@50": 0.952,
+              "MRR@10": 0.7768285714285713,
+              "NDCG@10": 0.8144608686339267
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 473,
+                "11-25": 9,
+                "26-50": 7,
+                ">50": 11
+              },
+              "n_borderline": 16,
+              "n_borderline_survived": 11,
+              "borderline_survival_rate": 0.6875,
+              "survival_by_band": {
+                "1-10": 0.9809725158562368,
+                "11-25": 0.8888888888888888,
+                "26-50": 0.42857142857142855,
+                ">50": 0.09090909090909091
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 0.578,
+              "independent_chain_survival": 0.06451180481436798,
+              "empirical_correlated_chain_survival": 0.1939,
+              "analytical_grouped_chain_survival": 0.23398751030148657,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 138
+            },
+            "batch_qps": 876.4258530281356,
+            "batch_10_ms": 570.4989170189947,
+            "batch_50_qps": 883.2903981144807,
+            "batch_50_ms": 566.0652499645948,
+            "single_query_p50_ms": 3.84206252056174,
+            "single_query_p99_ms": 4.506708756671287,
+            "single_query_mean_ms": 3.853050001198426,
+            "n_single_queries_timed": 50,
+            "build_time_s": 4.130970917001832
+          },
+          "hnswlib_ef64": {
+            "index": "hnswlib_ef64",
+            "recall_at_10": 1.0,
+            "recall_at_50": 0.9992000000000001,
+            "exact_top10_rate": 1.0,
+            "zero_recall_rate": 0.0,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 0,
+            "n_dead_ends_50": 0,
+            "reported_dead_ends_10": 0,
+            "reported_dead_ends_50": 0,
+            "reported_short_results_10": 0,
+            "reported_short_results_50": 84,
+            "rank_band_recall": {
+              "1-10": 1.0,
+              "11-25": 0.9998666666666667,
+              "26-50": 0.9983572540204046
+            },
+            "gold_metrics": {
+              "Recall@10": 0.946,
+              "Recall@50": 0.978,
+              "MRR@10": 0.7878896825396825,
+              "NDCG@10": 0.8265324534152377
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 473,
+                "11-25": 9,
+                "26-50": 7,
+                ">50": 11
+              },
+              "n_borderline": 16,
+              "n_borderline_survived": 16,
+              "borderline_survival_rate": 1.0,
+              "survival_by_band": {
+                "1-10": 1.0,
+                "11-25": 1.0,
+                "26-50": 1.0,
+                ">50": 0.0
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 1.0,
+              "independent_chain_survival": 1.0,
+              "empirical_correlated_chain_survival": 1.0,
+              "analytical_grouped_chain_survival": 1.0000000000000004,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 138
+            },
+            "batch_qps": 39.44584595444836,
+            "batch_10_ms": 12675.605958036613,
+            "batch_50_qps": 13.109056458525135,
+            "batch_50_ms": 38141.5704159881,
+            "single_query_p50_ms": 21.979979501338676,
+            "single_query_p99_ms": 66.47331997810393,
+            "single_query_mean_ms": 29.37040081480518,
+            "n_single_queries_timed": 50,
+            "build_time_s": 84.34200670802966
+          }
+        }
+      },
+      "real_github_repo": {
+        "bucket_stats": {
+          "n_buckets": 1359,
+          "mean_bucket_size": 33.32082413539367,
+          "min_bucket_size": 1,
+          "max_bucket_size": 1563,
+          "mean_selectivity": 0.0007358351729212656
+        },
+        "indices": {
+          "zarc_mlx": {
+            "index": "zarc_mlx",
+            "recall_at_10": 1.0,
+            "recall_at_50": 1.0,
+            "exact_top10_rate": 1.0,
+            "zero_recall_rate": 0.0,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 0,
+            "n_dead_ends_50": 0,
+            "reported_dead_ends_10": 0,
+            "reported_dead_ends_50": 0,
+            "reported_short_results_10": 0,
+            "reported_short_results_50": 0,
+            "rank_band_recall": {
+              "1-10": 1.0,
+              "11-25": 1.0,
+              "26-50": 1.0
+            },
+            "gold_metrics": {
+              "Recall@10": 0.946,
+              "Recall@50": 0.978,
+              "MRR@10": 0.7878896825396825,
+              "NDCG@10": 0.8265324534152377
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 473,
+                "11-25": 9,
+                "26-50": 7,
+                ">50": 11
+              },
+              "n_borderline": 16,
+              "n_borderline_survived": 16,
+              "borderline_survival_rate": 1.0,
+              "survival_by_band": {
+                "1-10": 1.0,
+                "11-25": 1.0,
+                "26-50": 1.0,
+                ">50": 0.0
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 1.0,
+              "independent_chain_survival": 1.0,
+              "empirical_correlated_chain_survival": 1.0,
+              "analytical_grouped_chain_survival": 1.0000000000000004,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 138
+            },
+            "batch_qps": 3082.375713721278,
+            "batch_10_ms": 162.2125420253724,
+            "batch_50_qps": 2251.120780247863,
+            "batch_50_ms": 222.11158298887312,
+            "single_query_p50_ms": 0.7475004822481424,
+            "single_query_p99_ms": 1.708203091984614,
+            "single_query_mean_ms": 0.7020849990658462,
+            "n_single_queries_timed": 50,
+            "tie_aware_exact_recall_10": 1.0,
+            "tie_aware_exact_recall_50": 1.0,
+            "zarc_stats_k10": {
+              "mean_survivors": 254.284,
+              "mean_verified": 98.75,
+              "survivor_rate": 0.688967161590983,
+              "verified_rate": 0.2675571691774141,
+              "pruned_rate": 0.31103283840901697,
+              "screen_ms": 22.605791804380715,
+              "verify_ms": 138.36596201872453,
+              "total_ms": 162.1754170046188,
+              "backend": "mlx"
+            },
+            "zarc_stats_k50": {
+              "mean_survivors": 332.952,
+              "mean_verified": 192.064,
+              "survivor_rate": 0.9021133629565405,
+              "verified_rate": 0.5203858242115531,
+              "pruned_rate": 0.09788663704345946,
+              "screen_ms": 21.991754067130387,
+              "verify_ms": 198.84149538120255,
+              "total_ms": 222.08483301801607,
+              "backend": "mlx"
+            },
+            "build_time_s": 0.4545417909976095
+          },
+          "exact_flat_mlx": {
+            "index": "exact_flat_mlx",
+            "recall_at_10": 1.0,
+            "recall_at_50": 1.0,
+            "exact_top10_rate": 1.0,
+            "zero_recall_rate": 0.0,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 0,
+            "n_dead_ends_50": 0,
+            "reported_dead_ends_10": 0,
+            "reported_dead_ends_50": 0,
+            "reported_short_results_10": 0,
+            "reported_short_results_50": 84,
+            "rank_band_recall": {
+              "1-10": 1.0,
+              "11-25": 1.0,
+              "26-50": 1.0
+            },
+            "gold_metrics": {
+              "Recall@10": 0.946,
+              "Recall@50": 0.978,
+              "MRR@10": 0.7878896825396825,
+              "NDCG@10": 0.8265324534152377
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 473,
+                "11-25": 9,
+                "26-50": 7,
+                ">50": 11
+              },
+              "n_borderline": 16,
+              "n_borderline_survived": 16,
+              "borderline_survival_rate": 1.0,
+              "survival_by_band": {
+                "1-10": 1.0,
+                "11-25": 1.0,
+                "26-50": 1.0,
+                ">50": 0.0
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 1.0,
+              "independent_chain_survival": 1.0,
+              "empirical_correlated_chain_survival": 1.0,
+              "analytical_grouped_chain_survival": 1.0000000000000004,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 138
+            },
+            "batch_qps": 290.00045094603246,
+            "batch_10_ms": 1724.1352500277571,
+            "batch_50_qps": 295.2613650592146,
+            "batch_50_ms": 1693.4149169828743,
+            "single_query_p50_ms": 4.4974789780098945,
+            "single_query_p99_ms": 9.99539911223108,
+            "single_query_mean_ms": 4.704503384418786,
+            "n_single_queries_timed": 50,
+            "build_time_s": 0.04417145799379796
+          },
+          "faiss_hnsw_ef64": {
+            "index": "faiss_hnsw_ef64",
+            "recall_at_10": 0.8238000000000001,
+            "recall_at_50": 0.5168016718034133,
+            "exact_top10_rate": 0.484,
+            "zero_recall_rate": 0.004,
+            "zero_recall_rate_50": 0.004,
+            "n_dead_ends": 80,
+            "n_dead_ends_50": 330,
+            "reported_dead_ends_10": 80,
+            "reported_dead_ends_50": 330,
+            "reported_short_results_10": 80,
+            "reported_short_results_50": 330,
+            "rank_band_recall": {
+              "1-10": 0.8238,
+              "11-25": 0.5541333333333334,
+              "26-50": 0.37541068649489884
+            },
+            "gold_metrics": {
+              "Recall@10": 0.92,
+              "Recall@50": 0.944,
+              "MRR@10": 0.7746595238095237,
+              "NDCG@10": 0.8104669222428196
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 473,
+                "11-25": 9,
+                "26-50": 7,
+                ">50": 11
+              },
+              "n_borderline": 16,
+              "n_borderline_survived": 10,
+              "borderline_survival_rate": 0.625,
+              "survival_by_band": {
+                "1-10": 0.9704016913319239,
+                "11-25": 0.8888888888888888,
+                "26-50": 0.2857142857142857,
+                ">50": 0.2727272727272727
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 0.484,
+              "independent_chain_survival": 0.026559922791423995,
+              "empirical_correlated_chain_survival": 0.1334,
+              "analytical_grouped_chain_survival": 0.15857373891850768,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 138
+            },
+            "batch_qps": 941.2758392369296,
+            "batch_10_ms": 531.1939169769175,
+            "batch_50_qps": 954.0620696830413,
+            "batch_50_ms": 524.0749170188792,
+            "single_query_p50_ms": 3.6175624700263143,
+            "single_query_p99_ms": 4.281506414408795,
+            "single_query_mean_ms": 3.6582324793562293,
+            "n_single_queries_timed": 50,
+            "build_time_s": 4.079526916029863
+          },
+          "faiss_hnsw_ef128": {
+            "index": "faiss_hnsw_ef128",
+            "recall_at_10": 0.876,
+            "recall_at_50": 0.6067542451965886,
+            "exact_top10_rate": 0.578,
+            "zero_recall_rate": 0.0,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 49,
+            "n_dead_ends_50": 281,
+            "reported_dead_ends_10": 49,
+            "reported_dead_ends_50": 281,
+            "reported_short_results_10": 49,
+            "reported_short_results_50": 281,
+            "rank_band_recall": {
+              "1-10": 0.876,
+              "11-25": 0.6522666666666667,
+              "26-50": 0.47847138163582914
+            },
+            "gold_metrics": {
+              "Recall@10": 0.93,
+              "Recall@50": 0.952,
+              "MRR@10": 0.7768285714285713,
+              "NDCG@10": 0.8144608686339267
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 473,
+                "11-25": 9,
+                "26-50": 7,
+                ">50": 11
+              },
+              "n_borderline": 16,
+              "n_borderline_survived": 11,
+              "borderline_survival_rate": 0.6875,
+              "survival_by_band": {
+                "1-10": 0.9809725158562368,
+                "11-25": 0.8888888888888888,
+                "26-50": 0.42857142857142855,
+                ">50": 0.09090909090909091
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 0.578,
+              "independent_chain_survival": 0.06451180481436798,
+              "empirical_correlated_chain_survival": 0.1939,
+              "analytical_grouped_chain_survival": 0.23398751030148657,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 138
+            },
+            "batch_qps": 892.5235748491351,
+            "batch_10_ms": 560.2092920453288,
+            "batch_50_qps": 879.8344151395347,
+            "batch_50_ms": 568.2887500151992,
+            "single_query_p50_ms": 3.838353994069621,
+            "single_query_p99_ms": 4.2288344784174114,
+            "single_query_mean_ms": 3.8442050805315375,
+            "n_single_queries_timed": 50,
+            "build_time_s": 4.130970917001832
+          },
+          "hnswlib_ef64": {
+            "index": "hnswlib_ef64",
+            "recall_at_10": 1.0,
+            "recall_at_50": 0.9992000000000001,
+            "exact_top10_rate": 1.0,
+            "zero_recall_rate": 0.0,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 0,
+            "n_dead_ends_50": 0,
+            "reported_dead_ends_10": 0,
+            "reported_dead_ends_50": 0,
+            "reported_short_results_10": 0,
+            "reported_short_results_50": 84,
+            "rank_band_recall": {
+              "1-10": 1.0,
+              "11-25": 0.9998666666666667,
+              "26-50": 0.9983572540204046
+            },
+            "gold_metrics": {
+              "Recall@10": 0.946,
+              "Recall@50": 0.978,
+              "MRR@10": 0.7878896825396825,
+              "NDCG@10": 0.8265324534152377
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 473,
+                "11-25": 9,
+                "26-50": 7,
+                ">50": 11
+              },
+              "n_borderline": 16,
+              "n_borderline_survived": 16,
+              "borderline_survival_rate": 1.0,
+              "survival_by_band": {
+                "1-10": 1.0,
+                "11-25": 1.0,
+                "26-50": 1.0,
+                ">50": 0.0
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 1.0,
+              "independent_chain_survival": 1.0,
+              "empirical_correlated_chain_survival": 1.0,
+              "analytical_grouped_chain_survival": 1.0000000000000004,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 138
+            },
+            "batch_qps": 38.27401138623891,
+            "batch_10_ms": 13063.69470799109,
+            "batch_50_qps": 10.674660022882911,
+            "batch_50_ms": 46839.89925001515,
+            "single_query_p50_ms": 21.482562471646816,
+            "single_query_p99_ms": 59.96656316041479,
+            "single_query_mean_ms": 29.483498341869563,
+            "n_single_queries_timed": 50,
+            "build_time_s": 84.34200670802966
+          }
+        }
+      }
+    }
+  },
+  "part_b_cosqa_borderline_audit": {
+    "dataset": "cosqa_20k",
+    "n_corpus": 20604,
+    "dim": 384,
+    "n_queries": 500,
+    "regimes": {
+      "unfiltered": {
+        "bucket_stats": {
+          "n_buckets": 1,
+          "mean_bucket_size": 20604.0,
+          "min_bucket_size": 20604,
+          "max_bucket_size": 20604,
+          "mean_selectivity": 1.0
+        },
+        "indices": {
+          "zarc_mlx": {
+            "index": "zarc_mlx",
+            "recall_at_10": 0.8898,
+            "recall_at_50": 0.9776800000000001,
+            "exact_top10_rate": 0.356,
+            "zero_recall_rate": 0.0,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 0,
+            "n_dead_ends_50": 0,
+            "reported_dead_ends_10": 0,
+            "reported_dead_ends_50": 0,
+            "reported_short_results_10": 0,
+            "reported_short_results_50": 0,
+            "rank_band_recall": {
+              "1-10": 1.0,
+              "11-25": 1.0,
+              "26-50": 0.95536
+            },
+            "gold_metrics": {
+              "Recall@10": 0.468,
+              "Recall@50": 0.798,
+              "MRR@10": 0.17110000000000003,
+              "NDCG@10": 0.23854124294039736
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 266,
+                "11-25": 87,
+                "26-50": 49,
+                ">50": 98
+              },
+              "n_borderline": 136,
+              "n_borderline_survived": 133,
+              "borderline_survival_rate": 0.9779411764705882,
+              "survival_by_band": {
+                "1-10": 1.0,
+                "11-25": 1.0,
+                "26-50": 0.9387755102040817,
+                ">50": 0.0
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 0.356,
+              "independent_chain_survival": 0.0057180768757759985,
+              "empirical_correlated_chain_survival": 0.0043,
+              "analytical_grouped_chain_survival": 0.0057180768757759985,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 1
+            },
+            "batch_qps": 576.2118435772189,
+            "batch_10_ms": 867.7364159957506,
+            "batch_50_qps": 268.4075220742816,
+            "batch_50_ms": 1862.838999950327,
+            "single_query_p50_ms": 3.1290204788092524,
+            "single_query_p99_ms": 12.136576434131696,
+            "single_query_mean_ms": 3.7819716811645776,
+            "n_single_queries_timed": 50,
+            "tie_aware_exact_recall_10": 1.0,
+            "tie_aware_exact_recall_50": 1.0,
+            "zarc_stats_k10": {
+              "mean_survivors": 4718.472,
+              "mean_verified": 754.944,
+              "survivor_rate": 0.22900757134536984,
+              "verified_rate": 0.03664065230052417,
+              "pruned_rate": 0.7709924286546301,
+              "screen_ms": 10.642123990692198,
+              "verify_ms": 856.2613329850137,
+              "total_ms": 866.9731660047546,
+              "backend": "mlx"
+            },
+            "zarc_stats_k50": {
+              "mean_survivors": 10272.998,
+              "mean_verified": 2198.08,
+              "survivor_rate": 0.4985924092409241,
+              "verified_rate": 0.10668219763152786,
+              "pruned_rate": 0.5014075907590759,
+              "screen_ms": 5.908125953283161,
+              "verify_ms": 1855.6158330175094,
+              "total_ms": 1861.6102919913828,
+              "backend": "mlx"
+            }
+          },
+          "faiss_hnsw_ef64": {
+            "index": "faiss_hnsw_ef64",
+            "recall_at_10": 0.8826,
+            "recall_at_50": 0.9416,
+            "exact_top10_rate": 0.366,
+            "zero_recall_rate": 0.004,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 0,
+            "n_dead_ends_50": 0,
+            "reported_dead_ends_10": 0,
+            "reported_dead_ends_50": 0,
+            "reported_short_results_10": 0,
+            "reported_short_results_50": 0,
+            "rank_band_recall": {
+              "1-10": 0.9846,
+              "11-25": 0.9642666666666667,
+              "26-50": 0.9108
+            },
+            "gold_metrics": {
+              "Recall@10": 0.526,
+              "Recall@50": 0.798,
+              "MRR@10": 0.39162539682539677,
+              "NDCG@10": 0.4232107996037656
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 266,
+                "11-25": 87,
+                "26-50": 49,
+                ">50": 98
+              },
+              "n_borderline": 136,
+              "n_borderline_survived": 134,
+              "borderline_survival_rate": 0.9852941176470589,
+              "survival_by_band": {
+                "1-10": 0.981203007518797,
+                "11-25": 0.9770114942528736,
+                "26-50": 1.0,
+                ">50": 0.04081632653061224
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 0.366,
+              "independent_chain_survival": 0.006567580836575999,
+              "empirical_correlated_chain_survival": 0.0051,
+              "analytical_grouped_chain_survival": 0.006567580836575999,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 1
+            },
+            "batch_qps": 38872.18713519289,
+            "batch_10_ms": 12.862667033914477,
+            "batch_50_qps": 57374.538825255324,
+            "batch_50_ms": 8.714666997548193,
+            "single_query_p50_ms": 0.1338744768872857,
+            "single_query_p99_ms": 0.2932105754734946,
+            "single_query_mean_ms": 0.14437840087339282,
+            "n_single_queries_timed": 50
+          },
+          "hnswlib_ef64": {
+            "index": "hnswlib_ef64",
+            "recall_at_10": 0.8792000000000001,
+            "recall_at_50": 0.94436,
+            "exact_top10_rate": 0.332,
+            "zero_recall_rate": 0.004,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 0,
+            "n_dead_ends_50": 0,
+            "reported_dead_ends_10": 0,
+            "reported_dead_ends_50": 0,
+            "reported_short_results_10": 0,
+            "reported_short_results_50": 0,
+            "rank_band_recall": {
+              "1-10": 0.9872,
+              "11-25": 0.9694666666666667,
+              "26-50": 0.91216
+            },
+            "gold_metrics": {
+              "Recall@10": 0.5,
+              "Recall@50": 0.794,
+              "MRR@10": 0.1498246031746033,
+              "NDCG@10": 0.2282008180329817
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 266,
+                "11-25": 87,
+                "26-50": 49,
+                ">50": 98
+              },
+              "n_borderline": 136,
+              "n_borderline_survived": 132,
+              "borderline_survival_rate": 0.9705882352941176,
+              "survival_by_band": {
+                "1-10": 0.9887218045112782,
+                "11-25": 0.9770114942528736,
+                "26-50": 0.9591836734693877,
+                ">50": 0.02040816326530612
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 0.332,
+              "independent_chain_survival": 0.004033577618432001,
+              "empirical_correlated_chain_survival": 0.0043,
+              "analytical_grouped_chain_survival": 0.004033577618432001,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 1
+            },
+            "batch_qps": 2883.5825575927215,
+            "batch_10_ms": 173.39541699038818,
+            "batch_50_qps": 2901.9370244033585,
+            "batch_50_ms": 172.29870799928904,
+            "single_query_p50_ms": 0.30154152773320675,
+            "single_query_p99_ms": 0.6583588436478747,
+            "single_query_mean_ms": 0.31716412166133523,
+            "n_single_queries_timed": 50
+          }
+        }
+      },
+      "sel_1pct_kmeans100": {
+        "bucket_stats": {
+          "n_buckets": 100,
+          "mean_bucket_size": 206.04,
+          "min_bucket_size": 13,
+          "max_bucket_size": 453,
+          "mean_selectivity": 0.01
+        },
+        "indices": {
+          "zarc_mlx": {
+            "index": "zarc_mlx",
+            "recall_at_10": 0.8898000000000001,
+            "recall_at_50": 0.9790399999999999,
+            "exact_top10_rate": 0.412,
+            "zero_recall_rate": 0.002,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 0,
+            "n_dead_ends_50": 0,
+            "reported_dead_ends_10": 0,
+            "reported_dead_ends_50": 0,
+            "reported_short_results_10": 0,
+            "reported_short_results_50": 0,
+            "rank_band_recall": {
+              "1-10": 1.0,
+              "11-25": 1.0,
+              "26-50": 0.9579116465863454
+            },
+            "gold_metrics": {
+              "Recall@10": 0.618,
+              "Recall@50": 0.932,
+              "MRR@10": 0.21838412698412699,
+              "NDCG@10": 0.3090677534932083
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 356,
+                "11-25": 77,
+                "26-50": 32,
+                ">50": 35
+              },
+              "n_borderline": 109,
+              "n_borderline_survived": 109,
+              "borderline_survival_rate": 1.0,
+              "survival_by_band": {
+                "1-10": 1.0,
+                "11-25": 1.0,
+                "26-50": 1.0,
+                ">50": 0.02857142857142857
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 0.412,
+              "independent_chain_survival": 0.011870966520831997,
+              "empirical_correlated_chain_survival": 0.0707,
+              "analytical_grouped_chain_survival": 0.09107126393037894,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 98
+            },
+            "batch_qps": 967.9713609543907,
+            "batch_10_ms": 516.5442079887725,
+            "batch_50_qps": 972.3566302688848,
+            "batch_50_ms": 514.2146250000224,
+            "single_query_p50_ms": 2.1790415048599243,
+            "single_query_p99_ms": 7.032232322962955,
+            "single_query_mean_ms": 2.540549177210778,
+            "n_single_queries_timed": 50,
+            "tie_aware_exact_recall_10": 1.0,
+            "tie_aware_exact_recall_50": 1.0,
+            "zarc_stats_k10": {
+              "mean_survivors": 165.804,
+              "mean_verified": 68.248,
+              "survivor_rate": 0.6719350289354666,
+              "verified_rate": 0.27658091393927603,
+              "pruned_rate": 0.32806497106453336,
+              "screen_ms": 195.25449868524447,
+              "verify_ms": 319.5311237941496,
+              "total_ms": 516.5062909945846,
+              "backend": "mlx"
+            },
+            "zarc_stats_k50": {
+              "mean_survivors": 227.806,
+              "mean_verified": 109.996,
+              "survivor_rate": 0.9232034884663393,
+              "verified_rate": 0.44576828932224544,
+              "pruned_rate": 0.07679651153366074,
+              "screen_ms": 116.16545665310696,
+              "verify_ms": 396.12733182730153,
+              "total_ms": 514.1460829763673,
+              "backend": "mlx"
+            }
+          },
+          "faiss_hnsw_ef64": {
+            "index": "faiss_hnsw_ef64",
+            "recall_at_10": 0.8394000000000001,
+            "recall_at_50": 0.7564970629370629,
+            "exact_top10_rate": 0.33,
+            "zero_recall_rate": 0.012,
+            "zero_recall_rate_50": 0.004,
+            "n_dead_ends": 13,
+            "n_dead_ends_50": 109,
+            "reported_dead_ends_10": 13,
+            "reported_dead_ends_50": 109,
+            "reported_short_results_10": 13,
+            "reported_short_results_50": 109,
+            "rank_band_recall": {
+              "1-10": 0.93,
+              "11-25": 0.8192384769539078,
+              "26-50": 0.6502008032128515
+            },
+            "gold_metrics": {
+              "Recall@10": 0.666,
+              "Recall@50": 0.886,
+              "MRR@10": 0.5294253968253968,
+              "NDCG@10": 0.5618981694698868
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 356,
+                "11-25": 77,
+                "26-50": 32,
+                ">50": 35
+              },
+              "n_borderline": 109,
+              "n_borderline_survived": 96,
+              "borderline_survival_rate": 0.8807339449541285,
+              "survival_by_band": {
+                "1-10": 0.9550561797752809,
+                "11-25": 0.8831168831168831,
+                "26-50": 0.875,
+                ">50": 0.2
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 0.33,
+              "independent_chain_survival": 0.003913539300000001,
+              "empirical_correlated_chain_survival": 0.0412,
+              "analytical_grouped_chain_survival": 0.049985166236008766,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 98
+            },
+            "batch_qps": 1033.785309260555,
+            "batch_10_ms": 483.65941701922566,
+            "batch_50_qps": 2092.042549728123,
+            "batch_50_ms": 239.0008750371635,
+            "single_query_p50_ms": 1.6500419878866524,
+            "single_query_p99_ms": 1.9932949857320637,
+            "single_query_mean_ms": 1.6793650144245476,
+            "n_single_queries_timed": 50
+          },
+          "hnswlib_ef64": {
+            "index": "hnswlib_ef64",
+            "recall_at_10": 0.8944000000000001,
+            "recall_at_50": 0.9784400000000001,
+            "exact_top10_rate": 0.408,
+            "zero_recall_rate": 0.0,
+            "zero_recall_rate_50": 0.0,
+            "n_dead_ends": 0,
+            "n_dead_ends_50": 0,
+            "reported_dead_ends_10": 0,
+            "reported_dead_ends_50": 0,
+            "reported_short_results_10": 0,
+            "reported_short_results_50": 2,
+            "rank_band_recall": {
+              "1-10": 0.999,
+              "11-25": 0.9993319973279893,
+              "26-50": 0.9575100401606426
+            },
+            "gold_metrics": {
+              "Recall@10": 0.684,
+              "Recall@50": 0.938,
+              "MRR@10": 0.20870476190476167,
+              "NDCG@10": 0.31495883801746816
+            },
+            "borderline_gold_survival": {
+              "n_queries": 500,
+              "rank_counts": {
+                "1-10": 356,
+                "11-25": 77,
+                "26-50": 32,
+                ">50": 35
+              },
+              "n_borderline": 109,
+              "n_borderline_survived": 109,
+              "borderline_survival_rate": 1.0,
+              "survival_by_band": {
+                "1-10": 1.0,
+                "11-25": 1.0,
+                "26-50": 1.0,
+                ">50": 0.11428571428571428
+              }
+            },
+            "multi_step_5hop": {
+              "single_step_hit_rate": 0.408,
+              "independent_chain_survival": 0.011305787424767996,
+              "empirical_correlated_chain_survival": 0.0711,
+              "analytical_grouped_chain_survival": 0.09134503722460707,
+              "steps": 5,
+              "n_queries": 500,
+              "n_groups": 98
+            },
+            "batch_qps": 384.03046428304265,
+            "batch_10_ms": 1301.9800419569947,
+            "batch_50_qps": 318.1901936401918,
+            "batch_50_ms": 1571.387208008673,
+            "single_query_p50_ms": 0.8649374940432608,
+            "single_query_p99_ms": 15.010725022293608,
+            "single_query_mean_ms": 2.285479181446135,
+            "n_single_queries_timed": 50
+          }
+        }
+      }
+    }
+  }
+}
