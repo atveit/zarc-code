@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/banner.jpg" alt="zarc-code — Exact Certified-Exclusion Retrieval Benchmarks for Coding Agents" width="100%" />
+</p>
+
 # zarc-code
 
 Companion benchmark repository for the `amund.blog` post **"Do Coding Agents Still Need Approximate Search? Exact Retrieval (Zarc) for Agentic Harnesses"**.
